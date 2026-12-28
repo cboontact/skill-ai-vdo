@@ -18,7 +18,7 @@ function vs(x,y,s,t,o={}){const b=Math.sin(t*2+x)*4,w=Math.sin(t*1.7+x)*13+Math.
  if(o.tear){const u=(t*.55)%1;al(1-u*.7,()=>{const Q=26+u*60;path(`M30 ${Q-14} C44 ${Q+6} 40 ${Q+18} 30 ${Q+18} C20 ${Q+18} 16 ${Q+6} 30 ${Q-14} Z`,'#bfeaff','#4a9ad0',3)})}
  g.restore()}))}
 // recoloured Wanda drawings: bride, and the wife built from her brain pattern
-const reco=(m)=>{let s=wd.toString();for(const [a,b] of Object.entries(m))s=s.split(a).join(b);return eval('('+s+')')};
+const reco=(m)=>{let s=wd.toString();for(const [a,b] of Object.entries(m)){if(!s.includes(a))throw Error('reco: not found '+a.slice(0,60));s=s.split(a).join(b)};return eval('('+s+')')};
 const WB=reco({'HX=1':'HX=0',"'#d8203f'":"'#fff'","'#96122f'":"'#e6dcec'","'#1f1524'":"'#fbf6ff'","'#6d1a30'":"'#e9c46a'","'#4a1424'":"'#f3eaf6'"});
 const VG=reco({"sk='#f6cfae'":"sk='#cf4552'","skd='#dba07e'":"skd='#9c2838'",'HX=1':'HX=0',"'#d8203f'":"'#3fa873'","'#96122f'":"'#23704a'","'#1f1524'":"'#f4f7f2'","'#4a1424'":"'#1d5137'","H1='#a8431f'":"H1='#3a2f58'","H2='#7c2c17'":"H2='#241c3c'","H3='#cf6a34'":"H3='#5d4e88'","'#4f7f56'":"'#e8a51e'","'rgba(235,100,100,.28)'":"'rgba(0,0,0,0)'"});
 function veil(x,y,s,t){const b=Math.sin(t*2.1+x)*4;at0(x,y,s,()=>{g.translate(0,b);al(.55,()=>path('M-92 -520 Q0 -610 92 -520 L150 -210 Q112 -230 104 -430 Q0 -548 -104 -430 Q-112 -230 -150 -210 Z','#fff'));for(let i=0;i<7;i++)circ(-66+i*22,-548+Math.abs(i-3)*9,14,i%2?'#ffd3df':'#fff')})}

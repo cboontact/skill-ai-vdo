@@ -50,10 +50,10 @@ function folk(x,y,s,t,o={}){const b=Math.sin(t*2.1+x)*4,sk=o.skin||'#f2c39b',skd
  path('M-104 -20 C-104 -112 104 -112 104 -20 C106 66 58 104 0 104 C-58 104 -106 66 -104 -20 Z',sk);
  if(o.hat!='veil'&&o.hat!='hood')path('M-108 6 C-112 -30 -106 -70 -84 -84 L-78 -40 C-88 -30 -92 -10 -94 14 Z M108 6 C112 -30 106 -70 84 -84 L78 -40 C88 -30 92 -10 94 14 Z',hr);
  if(o.beard){const L=o.beard;path(`M-104 6 C-102 64 -84 ${88+L*.4} 0 ${108+L} C84 ${88+L*.4} 102 64 104 6 C88 42 56 40 0 40 C-56 40 -88 42 -104 6 Z`,hr)}
- const bl=blink(t+x*.01),w=o.wide?1.25:1;for(const e of[-42,42]){ell(e,6,11*w,15*bl*w,'#2a1a26');if(bl>.5)circ(e+4,0,4.5,'#fff');path(`M${e-20} ${-24-(o.wide?10:0)} Q${e} ${-34-(o.wide?12:0)} ${e+20} ${-24-(o.wide?10:0)}`,null,hr,8)}
+ const bl=blink(t+x*.01),w=o.wide?1.25:1;for(const e of[-42,42]){if(o.shut)path(`M${e-16} 8 Q${e} 20 ${e+16} 8`,null,'#2a1a26',7);else{ell(e,6,11*w,15*bl*w,'#2a1a26');if(bl>.5)circ(e+4,0,4.5,'#fff')}if(o.frown&&!o.shut)path(`M${e-20} ${-24-(e<0?8:-8)} L${e+20} ${-24+(e<0?8:-8)}`,null,hr,8);else path(`M${e-20} ${-24-(o.wide?10:0)} Q${e} ${-34-(o.wide?12:0)} ${e+20} ${-24-(o.wide?10:0)}`,null,hr,8)}
  path('M-4 18 Q12 32 -4 36',null,skd,7);ell(-66,38,17,10,'rgba(230,100,90,.35)');ell(66,38,17,10,'rgba(230,100,90,.35)');
  if(o.beard)path('M-40 58 Q0 34 40 58 Q20 66 0 56 Q-20 66 -40 58 Z',o.mo||hr);
- if(o.wide)ell(0,72,10,12,'#7d2a30');else path('M-17 68 Q0 82 17 68',null,'#8c3a38',7);
+ if(o.wide)ell(0,72,10,12,'#7d2a30');else path(o.frown?'M-17 78 Q0 64 17 78':'M-17 68 Q0 82 17 68',null,'#8c3a38',7);
  if(o.hat=='chaperon'){path('M-92 -80 C-120 -160 -20 -190 40 -160 C100 -150 112 -110 92 -76 Z','#a53252');rr(-122,-104,244,52,26,'#8a2947');for(let i=0;i<5;i++)path(`M${-84+i*42} -102 q12 24 0 48`,null,'rgba(60,10,30,.35)',6)}
  if(o.hat=='cap'){path('M-108 -44 C-112 -150 112 -150 108 -44 Q0 -76 -108 -44 Z',o.capc||'#39465c')}
  if(o.hat=='veil'){path('M-112 40 C-128 -70 -90 -132 0 -134 C90 -132 128 -70 112 40 C104 -30 70 -72 0 -72 C-70 -72 -104 -30 -112 40 Z','#fbf4e4');rr(-84,-92,168,22,11,'#d9a441')}

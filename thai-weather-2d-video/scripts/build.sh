@@ -3,7 +3,7 @@
 # build.sh still [FRAME...]  voice + stills (default two per scene) -> test/sheet.png
 # build.sh all OUT.mp4       everything -> finished clip
 cd "$(dirname "$0")"; PY="$(cat venv.path)"; export PYTHONUTF8=1; m=$1; shift
-voice() { "$PY" mkproject.py >/dev/null && "$PY" narrate.py sample "$("$PY" -c "import json;print(json.load(open('script.json',encoding='utf-8'))['voice'])")" && "$PY" mkproject.py && "$PY" narrate.py build && "$PY" read_check.py; }
+voice() { "$PY" mkproject.py >/dev/null && "$PY" narrate.py sample "$("$PY" -c "import json;print(json.load(open('script.json',encoding='utf-8'))['voice'])")" && "$PY" mkproject.py && "$PY" narrate.py build && "$PY" read_check.py && node split_check.js; }
 case $m in
 voices) "$PY" mkproject.py >/dev/null; for v in "$@"; do "$PY" narrate.py sample $v & done; wait; "$PY" pause_check.py "$@";;
 still) voice || exit 1; rm -f test/f_*; F="$*"; [ -n "$F" ] || F=$("$PY" -c "

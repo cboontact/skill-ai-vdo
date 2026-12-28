@@ -8,7 +8,7 @@
 cd "$(dirname "$0")"; PY="$(cat venv.path)"; export PYTHONUTF8=1; m=$1; shift
 js() { cat base.js lib.js lib[2-9].js scenes.js > scene.js; }
 voice() { js; V=$("$PY" mk_script.py; "$PY" -c "import json;print(json.load(open('script.json',encoding='utf-8'))['voice'])" | tr -d '\r'); case "$V" in *DIFF*) echo "$V"; return 1;; esac
- "$PY" mkproject.py >/dev/null && "$PY" narrate.py sample "$V" >/dev/null && "$PY" mkproject.py && "$PY" narrate.py build && "$PY" read_check.py && "$PY" mk_sfx.py && "$PY" mkproject.py >/dev/null && "$PY" cues.py; }
+ "$PY" mkproject.py >/dev/null && "$PY" narrate.py sample "$V" >/dev/null && "$PY" mkproject.py && "$PY" narrate.py build && "$PY" read_check.py && node split_check.js && "$PY" mk_sfx.py && "$PY" mkproject.py >/dev/null && "$PY" cues.py; }
 case $m in
 voice) voice;;
 check) js; "$PY" cues.py || exit 1; n=$1; shift; "$PY" tiktok_check.py "test/$n.png" "$@";;

@@ -1,7 +1,7 @@
 #!/bin/bash
 # setup.sh PROJECT_WORK_DIR [humans]  copies the scripts and installs what they need. "humans" also gets MPFB and its CC0 assets (~300 MB).
 set -e; H="$(cd "$(dirname "$0")" && pwd)"; mkdir -p "$1"; cd "$1"; mkdir -p vo subs audio frames test seg dl blres
-for f in "$H"/*.py "$H"/*.ttf "$H"/b.sh "$H"/ff.sh; do [ -e "$(basename "$f")" ] || cp "$f" .; done
+for f in "$H"/*.py "$H"/*.ttf "$H"/b.sh "$H"/ff.sh "$H"/split_check.js; do [ -e "$(basename "$f")" ] || cp "$f" .; done
 PY=venv/Scripts/python; [ -d venv ] || python -m venv venv; [ -e $PY ] || PY=venv/bin/python
 $PY -m pip install -q edge-tts pillow numpy scipy imageio-ffmpeg playwright faster-whisper
 if [ "$2" = humans ]; then

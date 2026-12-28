@@ -1,7 +1,8 @@
-"""Four scores that do not resemble each other. audio.py runs this file when script.json has "score": "waltz" | "monk" | "raga" | "chase".
+"""Five scores that do not resemble each other. audio.py runs this file when script.json has "score": "waltz" | "monk" | "raga" | "chase" | "tango".
 One steady pulse runs from the first bar to the last; the mood of each section (mystery = calm, tense = dark, hopeful = warm) decides what is played on it.
 waltz: music box, electric piano, brushes, 3/4 in F      monk: lute, harpsichord, flute, low choir, frame drum, bells, 6/8 in E phrygian
 raga: sitar, tanpura drone, tabla, singing bowl, 4/4 in D  chase: biting low strings, timpani, brass, theremin, 7/8 in C minor
+tango: accordion, violin, piano, plucked bass, castanets, 3-3-2 beat in G minor / B flat
 Only instruments made here from sums; no samples and no existing melody."""
 from scipy.signal import lfilter
 R2=np.random.default_rng(11); _C={}
@@ -136,8 +137,39 @@ def chase(t,j,i,mo,last):
         [M_(bow(q,1.47,1700,1),t,.05) for q in r[1]]; K(timp(r[0]),t,.44); K(timp(r[0]),t+4*e,.26)
         if j%4==3: K(timp(r[0]),t+5*e,.2); K(timp(r[0]),t+6*e,.28); M_(brass(43,1.47),t,.2)
         if j%4==0 and j: M_(brass(48,1.4),t,.16)
-BAR=dict(waltz=1.8,monk=2.04,raga=2.56,chase=1.47)
-END=dict(waltz=((41,57,60,65,77),box),monk=((40,52,56,59,64),lute),raga=((38,50,57,62,66),lambda m:sitar(m,2.,1)),chase=((36,48,60,63,67),stac))
+@cached
+def acc(m,d):  # accordion: three reeds a little apart, bellows swell
+    n,t=tt_(d); f=f0(m); o=[]
+    for c in(0,1): o.append(sum(np.sin(2*np.pi*f*2**(q/1200)*h*t+h*q+c)*h**-.8*np.exp(-(h*f/4200)**2)*(1.25 if h%2 else .8) for q in((-7,0,8)if c else(-9,1,6)) for h in range(1,13) if h*f<9000))
+    return norm(np.stack(o,1))*(np.minimum(1,t/.03)*np.minimum(1,(d-t)/.05)*(.75+.25*np.sin(np.pi*np.minimum(1,t/d))))[:,None]
+@cached
+def pno(m): n,t=tt_(1.6); f=f0(m); return cut(norm(sum(h**-1.1*np.sin(2*np.pi*f*h*np.sqrt(1+.0004*h*h)*t)*np.exp(-t*(1.6+.9*h)) for h in range(1,11) if h*f<9000)+.12*filt(R2.normal(size=n),[600,3000],'band')*np.exp(-t/.008)),.001,.2)
+@cached
+def vio(m,d,sl=0):  # one violin, slides into the note from sl semitones away
+    n,t=tt_(d); w=np.cumsum(f0(m+sl*np.exp(-t/.05)+.16*np.minimum(1,t/.35)*np.sin(2*np.pi*5.7*t)))/SR; x=2*(w%1)-1; return cut(norm(filt(filt(x,[260,3400],'band')+.5*filt(x,[2300,3300],'band')+.05*R2.normal(size=n),5200,'low')),.05,.12)
+@cached
+def cast(): n,t=tt_(.1); return cut(norm(filt(R2.normal(size=n),[1400,4200],'band')*np.exp(-t/.009)+.6*np.sin(2*np.pi*1750*t)*np.exp(-t/.012)),.0005,.02)
+def tango(t,j,i,mo,last):
+    b=.5
+    if mo=='hopeful':
+        B,c=[(46,(58,62,65)),(45,(57,60,65)),(43,(58,62,67)),(39,(58,63,67)),(46,(58,62,65)),(48,(60,63,67)),(41,(57,60,65)),(46,(58,62,65))][j%8]
+        mel=[((0,74,.7),(1.5,72,.25),(2,70,.45),(3,77,.45)),((0,75,.7),(1.5,74,.25),(2,72,.9)),((0,74,.45),(1,70,.45),(2,67,.45),(3,70,.45)),((0,72,.7),(1.5,70,.25),(2,67,.9)),((0,74,.7),(1.5,72,.25),(2,70,.45),(3,77,.45)),((0,79,.7),(1.5,77,.25),(2,75,.9)),((0,74,.45),(1,72,.45),(2,69,.45),(3,72,.45)),((0,70,1.6),)][j%8]
+        [P(ub(B+q),t+k*b,g) for k,q,g in((0,0,.5),(1.5,7,.3),(2,12,.34),(3,7,.32))]; [P(pno(q),t+k*b,.1,.3) for k in(1,3) for q in c]; [M_(acc(m,d),t+k*b,.12,-.15) for k,m,d in mel]; [K(cast(),t+k*b,g,.35) for k,g in((0,.1),(1.5,.09),(2,.07),(3,.1))]
+        if j>=4: [P(vio(m-3 if (m-3)%12 in(7,10,0,2,3,5,9) else m-4,d),t+k*b,.06,.3) for k,m,d in mel]
+    elif mo=='mystery':
+        B,c=[(43,(58,62,67)),(39,(58,63,67)),(36,(60,63,67)),(38,(57,60,66))][j%4]
+        P(ub(B),t,.42); P(ub(B+7 if j%4!=3 else B+4),t+1.5*b,.24); P(ub(B+12),t+3*b,.2); [M_(acc(q,1.95),t,.045) for q in c]
+        [P(pno(m),t+k*b,.12,.35*(-1)**k) for k,m in enumerate((c[0]+12,c[1]+12,c[2]+12,c[1]+12))]
+        if (j//4)%2==0: P(vio(*[(74,1.7,-1),(75,1.7,-2),(72,1.7,1),(69,1.7,-1)][j%4]),t+.1,.1,-.25)
+        if j%2: K(cast(),t+3*b,.09,.4); K(cast(),t+3.5*b,.07,.4)
+    else:
+        B,c=[(43,(58,62,67)),(42,(57,62,66)),(36,(60,63,67)),(38,(57,60,66))][j%4]; r=[(0,0,.55),(1.5,0,.45),(3,12,.42)]
+        [P(ub(B+q),t+k*b,g) for k,q,g in r]; [P(stac(B+q),t+k*b,g*.55,-.2) for k,q,g in r]; [M_(acc(q,.2),t+k*b,.1 if k in(0,1.5,3) else .05,.1) for k in(0,1.5,3,3.5) for q in c]
+        run=[(67,69,70,72,74,72,70,69),(66,69,72,74,75,74,72,69),(67,70,72,75,79,75,72,70),(66,69,72,74,78,74,72,69)][j%4]; [P(pno(m),t+k*b/2,.17 if k in(0,3,6) else .09,.4*(-1)**k) for k,m in enumerate(run)]
+        [K(cast(),t+k*b,.12,.35) for k in(0,1.5,3)]; K(timp(B),t,.34); K(timp(B),t+3*b,.18)
+        if j%2==0: P(vio([79,82][(j//2)%2],1.5,-2),t,.11,.25)
+BAR=dict(tango=2.0,waltz=1.8,monk=2.04,raga=2.56,chase=1.47)
+END=dict(tango=((43,55,58,62,67),pno),waltz=((41,57,60,65,77),box),monk=((40,52,56,59,64),lute),raga=((38,50,57,62,66),lambda m:sitar(m,2.,1)),chase=((36,48,60,63,67),stac))
 def play(style):
     bar=BAR[style]; n=int((D-1.9)/bar); tend=n*bar; mood=None; j=0
     for i in range(n):
@@ -145,5 +177,5 @@ def play(style):
         j=0 if mo!=mood else j+1; mood=mo; globals()[style](t,j,i,mo,i>n-6)
     ms,ins=END[style]; [P(ins(m),tend+.04*k,.3) for k,m in enumerate(ms)]; [M_(bow(m,D-tend-.7,1500,0),tend,.06) for m in ms[1:4]]
     if style=='chase': K(timp(36),tend,.5)
-    plk[:]=filt(plk,dict(monk=3200,raga=3000,waltz=6000,chase=5000)[style],'low',1)  # take the edge off, a voice speaks over it
+    plk[:]=filt(plk,dict(tango=4600,monk=3200,raga=3000,waltz=6000,chase=5000)[style],'low',1)  # take the edge off, a voice speaks over it
     print('score',style,n,'bars of',bar,'s, last chord at %.1f of %.1f'%(tend,D))

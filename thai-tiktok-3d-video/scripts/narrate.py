@@ -11,7 +11,7 @@ def spoken(text): return re.sub('|'.join(map(re.escape, sorted(AS, key=len, reve
 def unspoken(text, b):
     """word times of the respelled text -> the script's own words"""
     if not AS: return b
-    cl = lambda s: re.sub(r'[\s.,!?…]', '', s); O = ''; at = []
+    cl = lambda s: re.sub(r'[\s\u200b.,!?…]', '', s); O = ''; at = []
     for x in re.split('(' + '|'.join(map(re.escape, sorted(AS, key=len, reverse=True))) + ')', text):
         o = cl(x); n = len(cl(AS.get(x, x))); at += [len(O) + (k if x not in AS else round(k * len(o) / n)) for k in range(n)]; O += o
     at.append(len(O)); i = 0; out = []

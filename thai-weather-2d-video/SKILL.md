@@ -57,6 +57,8 @@ The user asked for a **male** voice that speaks **correct Thai and sounds natura
 
 ดอร์มัมมู, คลีอา, อกาม็อตโต, แวมไพร์, อเวนเจอร์ส, รถชน read properly as written. Other loan words in -มิก/-นิก/-ริก may rise the same way as คอมิก: write them with ห (หมิก, หนิก) when they do.
 
+**Word splits.** The voice cuts Thai into words by itself and can get it wrong (แม่มดรุ่นเดียว read แม่ม-ดรุ่น). After the voice is made run `node split_check.js` in the work folder and read every CUT and LUMP line; fix with `say_as` and `\u200b` (no sound, no pause) between the words. Only a CUT next to a foreign name may stay.
+
 **Reading check, required before every full build.** For an unusual name, voice the plain spelling and the suspected misreading in the same sentence: if their loudness curves match, the voice misreads it (วิชานติ slipped through because the odd transcript was blamed on the transcriber). A short last word followed by a full stop was read as an abbreviation (คน. → คอ-นอ, ฝน. → ฝอ-นอ); the user was upset and asked that it never happen again. `narrate.py` now drops the closing full stop, and `read_check.py` (run it right after `narrate.py build`) fails if such a word still has two beats: fix the wording, do not skip the check. Then transcribe the narration and compare it with the script line by line; explain or fix every added or missing syllable. Misread names go in `say_as` in `project.json`.
 
 ## Files

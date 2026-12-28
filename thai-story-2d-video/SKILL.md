@@ -5,7 +5,7 @@ description: Makes a finished vertical (9:16) Thai storytelling or explainer cli
 
 # Thai story clip in 2D
 
-1080x1920, 60 fps, up to 3 minutes. The user called the example (Incursion, 2:51, 28 Dec 2026) "เริ่ดมาก": keep its look, voice and layout. A full build of it took 3:47 minutes.
+1080x1920, 30 fps, up to 3 minutes. The user called the example (Incursion, 2:51, 28 Dec 2026) "เริ่ดมาก": keep its look, voice and layout. A full build of it took 3:47 minutes.
 
 ## Steps
 
@@ -39,6 +39,7 @@ th-TH-NiwatNeural, `+0%`, one take per sentence, chosen by the user: do not offe
 
 | Word | Send | Why |
 |---|---|---|
+| แม่มดรุ่น…, แม่มดใจร้าย | แม่\u200bมด\u200bรุ่น…, แม่\u200bมด\u200bใจร้าย | the user, 28 Dec 2026: "อ่านว่า แม่ มด รุ่น เดียว ไม่ใช่ แม่ม ดรุ่น เดียว". The voice cuts sentences into words by itself and got it wrong; U+200B marks the border without sound or pause |
 | คอมิก | คอหมิก | the user, 28 Dec 2026: "อ่านว่า คอ มิก ไม่ใช่ คอมิ๊ก". Plain คอมิก comes out identical to คอมิ๊ก (rising); คอหมิก falls like คลินิก |
 | ดาร์กโฮลด์ | ดาร์กโฮลส์ | the user, 28 Dec 2026: read it the Thai way, "ดาร์ก โฮล", not like English. ดาร์กโฮล itself comes out identical to ดาร์กโฮน; with โฮลส์ the ล is there and no ส is heard. One word: with a space the second part is clipped |
 | มาร์เวล | มาร์เวลล์ | final ล, not น |
@@ -53,6 +54,7 @@ th-TH-NiwatNeural, `+0%`, one take per sentence, chosen by the user: do not offe
 
 **Reading check, required before every full build** (the user was upset on 28 Dec 2026 that คน was read คอ-นอ and asked that it never happen again):
 1. `narrate.py` drops the closing full stop of each sentence, because "คน." is read as the abbreviation ค.น. Never put a full stop right after a short word anywhere else. `build.sh voice` then runs `read_check.py`, which stops the build if a two-letter word without a vowel sounds like two syllables. Do not bypass it.
+   `split_check.js` runs next and compares how the voice cut the text into words (`vo/words.json`) with a Thai dictionary. Read every CUT and LUMP line: a CUT such as แม่ม|ดรุ่น is a sure misreading, a LUMP of two real words (แม่มดใจร้าย) often is. Fix both with `say_as` and `\u200b` between the words, voice again. Only a CUT next to a foreign name may stay.
 2. Run `build.sh listen` and compare every line with the script. The transcriber misspells much, but a word that comes back with extra or missing syllables (คน→"ขอหนอ", อิลลูมินาติ→"อิลลูมินา") is a real misreading: respell it with `say_as`, voice again, listen again. Do not change the vowel length or tone of a name to make it clearer. Foreign names are read the way Thai people say them, not with an English accent (the user, 28 Dec 2026, on Darkhold). To tell whether a final sound is there, compare with the word written without it. Say years in full (หนึ่งพันเก้าร้อยเจ็ดสิบสอง).
    A name the transcriber writes in an odd way is not proof of a transcriber mistake. It wrote "วิชานิ", I called that fine, and the user found the voice really said วิ-ชา-นิต. For each such name voice the plain spelling and the suspected misreading in the same sentence: if their loudness curves match, the voice misreads it. Never add a word to "read properly" without that test.
 3. In the closing message name the words that could not be settled this way, so the user knows what to listen for.
@@ -74,9 +76,12 @@ Female voice, only when the user asks: tested 28 Dec 2026, the native th-TH-Prem
 - `lib5.js` (robots, romance): `vs` (synthetic man, red face, green suit, yellow cape: `white tear smile shut wide a pow la ra lh rh`), `WB veil` (bride), `VG` (synthetic wife), `ult` (robot villain), `wm` (hero in shades), `titan`, `pieces` (cuts a figure apart), `hm` (suburban house). `wd` takes `smile` too: with `shut` alone she looks sad.
 - `lib6.js` (magic): `man` (adult in robe and cloak, many options) with presets `DS` (sorcerer: grey temples, goatee, red cloak; `eye3`), `AO` (old bald master), `VN`, `VP` (vampire); `ML` (sorceress queen), `cth` (horned elder god), `ww` (werewolf), `grf` (griffin), `bk` (spell book, `'V'` light or `'D'` dark, 0 closed to 1 open), `scr`, `soul`, `bat`, `hnd` (hand, fingertips blacken), `ped`, `shield`, `bolt`.
 - `lib7.js` (doctor and sorcerer): `DR` (surgeon), `HB` (bearded drifter, bandaged hands), `YS` (young sorcerer), `MD` (green-robed rival), `CL` (white-haired sorceress in purple), `dom` (flame-headed lord, `ann` annoyed), `mless` (rock brute), `slr` (sailor), `hb` (bandaged shaking hand), `cape eyam sanc car brain scal magn chain tape`, and backgrounds `bg dk lt nb`, `fl` (float). `man` also takes `ang` (angry) and `tear`.
+- Every other woman made from Wanda's figure with `reco()` (Clea, Morgan le Fay, the variants) needs `'HX=1':'HX=0'`, her own colours, and a different hair or dress shape. After any change to `wd()`, draw all of them with `pose.py` and look: Clea once went out in Wanda's headpiece and red coat (the user saw it). `reco()` now stops when a colour to replace is not found.
 - `wd()` in `lib3.js` draws two roles, and the user wants the right one in every shot, never the headpiece throughout. Default: the Scarlet Witch (red two-pointed headpiece, corset, gloves, standing collar) for spells, battles, being in costume or under the book's influence. `plain:1`: Wanda (long auburn hair, red coat, black dress, belt) at home, with her children, in love, grieving, and in film events before she takes the name. `c`/`cd` recolour the coat for another world's Wanda, whose body it stays when she is possessed; `WB` is the bride. Decide role by role from the script before drawing, and change within a shot only behind a `flash`. The headpiece reaches 172 units above the head: keep hearts, pills and bubbles clear of it. The same goes for any character with a civilian and a costumed self. `pose.py WORK OUT.png "JS"` draws a figure large in one still.
 - `lib8.js` (many universes): `AC` (teen in a denim jacket), `sdoor(x,y,r,t,fn)` (star-shaped door, `fn` draws what is seen through it), `star5`, `octo` (one-eyed tentacle beast), other versions of the sorcerer `DF` `D8` `SI` (corrupted) `ZB` (undead, `souls`), `note` (music note), `ilhall`+`bench` (six guardians), `ruin` (broken world), `crash2(t,k)` (two worlds colliding). `wd` also takes `c`, `cd` (coat colours) for another version of Wanda.
 - `lib9.js` (the all-seeing amulet): `eya(x,y,s,open,t,{c,look,gem,rays,chain,dim})`, `beam` (cone of light), `tring` (ring of time), `kclock`, `TG` (tiger-headed mage) and `worm` (giant caterpillar), both forms of Agamotto, `VD` (Doctor Voodoo) with `staff`, `apple(x,y,s,eaten)`, `stupa` (shrine with painted eyes), `shad` (shadow creature), `mind` (head in profile, `fn` draws the thought), `frame` (old film frame).
+- `lib9.js`, second half (Agatha Harkness, clip 13): `AW` (series witch, violet), `AS` (1693), `AN` (Agnes, neighbour), `AGH` (ghost), `AOL` (comic, old teacher), `AY` (comic, young again), `DTH` (Death, half skull), `NSC` (Nicholas Scratch) with `gst`, `NIC` (little son), `BIL` (Billy, `pow:1`), `COV` (hooded witch, `frown:1 shut:1`), `cat`, `beast`, `seven`, `road` (glowing path), `locket`, `flamelet`. `folk` takes `frown` and `shut`.
+- Bolts, books and floating objects: keep them off faces and off the label; draw them beside the figure or before it.
 - `ear.py 'sentence' ...` speaks spellings side by side and shows their loudness curves.
 - `check_final.sh CLIP.mp4` checks the finished MP4 (`smooth.py`, `fin.py`) and draws `test/fin0.png`, `fin1.png`.
 - Moods: `mystery` (calm), `tense` (dark), `hopeful` (warm). Change mood where the story turns. Effects are the functions in `audio.py`.
@@ -85,7 +90,7 @@ Female voice, only when the user asks: tested 28 Dec 2026, the native th-TH-Prem
 
 "เฟรม" here means frames per second and motion, not a border. The user called the result (clip 12, Eye of Agamotto) "เริ่ดแล้ว". Every new clip uses this:
 
-- `fps=60` in `mk_script.py`. All scripts read it; without it they stay at 24.
+- `fps=30` in `mk_script.py` (`setup.sh` sets it, also in a folder copied from a 60 fps clip). The user, 28 Dec 2026, after clips 08-13 at 60: "ครั้งต่อไปทำ 30 เฟรมก็พอนะ มันทำงานช้า". Use 60 only when asked. All scripts read it; without it they stay at 24. Keep the moving camera and the varied scene changes: they are what made the clips lively.
 - `cam.js` next to `sc.js` (model: `example-incursion/cam_eye.js`); `mk.sh` then joins `motion.js` in place of `tail.js`. `CAM[i]=a=>({k:[[time,zoom,x,y,seconds],...],hit:[[time,px],...]})` moves the camera on the spoken words (`a(scene,'word')`) and shakes on impacts; three to eight moves a scene. x,y is the point brought to the centre of the screen (540,860); a larger y lifts the picture, a smaller y lowers it.
 - `TR[i]` is how scene i+2 comes in: `eye portal zoom whip lift strips slash`. Never the same one twice running.
 - Figures breathe, shift their weight and blink softly by themselves; `sun moon stars city mount cloud houses tree` slide less than the front, and soft lights drift past the lens.
@@ -98,7 +103,7 @@ Female voice, only when the user asks: tested 28 Dec 2026, the native th-TH-Prem
 
 The user, 28 Dec 2026: "รู้สึกว่ามันซ้ำ ๆ กันหมด ขอแตกต่างกันบ้าง". Clips 01-12 all had the same three pieces in D. Set `S['score']='<style>'` in `mk_sfx.py`; `score.py` then plays one steady pulse from first bar to last and the mood of each section decides what is played on it. Without it the old music comes back: do not use that again.
 
-- Used so far: `waltz` (08: music box, electric piano, 3/4, F), `monk` (09: lute, harpsichord, flute, low choir, 6/8, E phrygian), `raga` (10: sitar, tanpura, tabla, 4/4, D), `chase` (11: biting strings, timpani, brass, theremin, 7/8, C minor). The `score.py` of thai-tiktok-3d-video has an organ, a synth and a piano score (07).
+- Used so far: `waltz` (08: music box, electric piano, 3/4, F), `monk` (09: lute, harpsichord, flute, low choir, 6/8, E phrygian), `raga` (10: sitar, tanpura, tabla, 4/4, D), `chase` (11: biting strings, timpani, brass, theremin, 7/8, C minor), `tango` (13: accordion, violin, piano, castanets, 3-3-2, G minor). The `score.py` of thai-tiktok-3d-video has an organ, a synth and a piano score (07).
 - For a new clip write a new style function that suits the story, with another metre, key and leading instrument than the last clips; add it to `BAR` and `END`. The instruments in `score.py` can be combined in new ways.
 - Check by numbers, since you cannot hear it: `tune_test.py` (each instrument in tune), `musiccmp.py A.wav B.wav ...` on the `audio/music.wav` of several clips (bar length, main notes, brightness), and `audio.py` prints voice over music, 16-18 dB in the speech band. Keep the plucked part under about 2500 Hz brightness.
 - `python remix.py OLD.mp4 NEW.mp4` changes the sound of a finished clip.

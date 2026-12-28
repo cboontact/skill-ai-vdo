@@ -43,4 +43,4 @@ for i,x in enumerate(L,1):
     if len(x)>2: d['tail']=x[2]
     sc.append(d)
 AS={'คอมิก':'คอหมิก','ดาร์กโฮลด์':'ดาร์กโฮล','มาร์เวล':'มาร์เวลล์','อัลตรอน':'Altron','อิลลูมินาติ':'อิลลูมินา ติ','สเตรนจ์':'สะเตรนจ์','คธอน':'คะธอน','วาร์เน':'วาเน'}  # words the voice misreads -> spelling sent to it; captions keep the real word
-json.dump(dict(say_as=AS,voice='th-TH-NiwatNeural',rate='+0%',takes='sentence',sentence_gap=.38,word_shift=.06,scenes=sc,music=S.get('music',[dict([('from',0),('to',-1),('mood','mystery')])]),sfx=S.get('sfx',[['whoosh',1,.3]])),open('script.json','w',encoding='utf-8'),ensure_ascii=False,indent=1)
+json.dump(dict(fps=30,say_as=AS,voice='th-TH-NiwatNeural',rate='+0%',takes='sentence',sentence_gap=.38,word_shift=.06,scenes=sc,music=S.get('music',[dict([('from',0),('to',-1),('mood','mystery')])]),sfx=S.get('sfx',[['whoosh',1,.3]])),open('script.json','w',encoding='utf-8'),ensure_ascii=False,indent=1)
