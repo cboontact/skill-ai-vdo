@@ -523,8 +523,42 @@ def iron(t,j,i,mo,last):  # slow 5/4 counted 3+2, B minor; G and D major when ho
         [K(rail(0),t+q*e,g,p) for q,g,p in((0,.10,.3),(3,.075,-.3))]; [K(rail(2),t+q*e,g) for q,g in((0,.26),(1.5,.12),(3,.21),(4.5,.1))]; [K(rail(1),t+q*e,.045,(.45,-.45)[int(q*2)%2]) for q in(1,2,2.5,4)]
         [P(feltp(m-12),t+q*e,.13,-.2) for q in hit for m in c[:2]]; P(tubl(B-12 if B>40 else B,2.7*e),t,.11); P(tubl(B-12 if B>40 else B,1.7*e),t+3*e,.09)
         if j%2: M_(msaw((78,74,79,76)[j%4],2.4*e,3),t+2.5*e,.028,.35)
-BAR=dict(iron=2.8,khonsu=2.94,helheim=2.64,titan=3.0,norse=2.2,aksak=2.16,quark=2.144,abyss=3.1,savanna=2.4,tango=2.0,waltz=1.8,monk=2.04,raga=2.56,chase=1.47)
-END=dict(iron=((35,47,54,59,62),feltp),khonsu=((44,56,59,63,68),qan),helheim=((41,53,56,60,65),icet),titan=((39,51,58,63,66),gam),norse=((37,49,56,64,68),kant),aksak=((35,47,54,59,66),sant),quark=((34,49,58,61,65),glas),abyss=((35,47,54,62,66),harp),savanna=((45,57,61,64,69),kora),tango=((43,55,58,62,67),pno),waltz=((41,57,60,65,77),box),monk=((40,52,56,59,64),lute),raga=((38,50,57,62,66),lambda m:sitar(m,2.,1)),chase=((36,48,60,63,67),stac))
+# ---- clip 24, vibranium: vibraphone with its motor on, handpan, low marimba, fretless bass, bowed bars, clay pot
+@cached
+def vibr(m): n,t=tt_(2.4); w=2*np.pi*f0(m)*t; return cut(norm((np.sin(w)*np.exp(-t/.85)+.28*np.sin(4*w)*np.exp(-t/.16)+.07*np.sin(9.9*w)*np.exp(-t/.03))*(1-.28*(.5+.5*np.sin(2*np.pi*5.6*t+m)))),.002,.3)
+@cached
+def hpan(m): n,t=tt_(2.); w=2*np.pi*f0(m)*t; return cut(norm(np.sin(w)*np.exp(-t/.55)+.55*np.sin(2*w+.4)*np.exp(-t/.38)+.3*np.sin(3.003*w)*np.exp(-t/.24)+.12*np.sin(5.1*w)*np.exp(-t/.04)),.004,.3)
+@cached
+def marl(m): n,t=tt_(.9); w=2*np.pi*f0(m)*t; return cut(norm(np.sin(w)*np.exp(-t/.26)+.3*np.sin(3.93*w)*np.exp(-t/.05)+.1*filt(R2.normal(size=n),[300,1600],'band')*np.exp(-t/.006)),.002,.1)
+def fretl(m,d,sl=0): n,t=tt_(d); f=f0(m)*2**(-sl/12*np.exp(-t/.06))*(1+.004*np.minimum(1,t/.5)*np.sin(2*np.pi*4.7*t)); w=2*np.pi*np.cumsum(f)/SR; return cut(norm(np.sin(w)+.5*np.sin(2*w+.3)*np.exp(-t/.7)+.22*np.sin(3*w)*np.exp(-t/.35)+.08*np.sin(5*w)*np.exp(-t/.12))*np.exp(-t/1.3),.008,.09)
+def bvib(m,d):  # a vibraphone bar stroked with a bow: grows out of nothing
+    n,t=tt_(d); w=2*np.pi*f0(m)*t; e=np.sin(np.pi*np.minimum(1,t/d)**.75)**1.2; return cut(norm((np.sin(w)+.16*np.sin(4*w)+.10*np.sin(2.01*w))*e*(1+.12*np.sin(2*np.pi*5.1*t))),.04,.2)
+@cached
+def udu(k):  # clay pot: 0 the deep breath of the hole, 1 slap, 2 fingertip on the neck
+    n,t=tt_(.5); f=(72+34*np.exp(-t/.045),210+60*np.exp(-t/.02),520+0*t)[k]; return cut(norm(np.sin(2*np.pi*np.cumsum(f)/SR)*np.exp(-t/(.16,.05,.028)[k])+(.12,.6,.4)[k]*filt(R2.normal(size=n),((90,500),(500,2600),(1200,4200))[k],'band')*np.exp(-t/(.03,.02,.009)[k])),.002,.05)
+def anvil(t,j,i,mo,last):  # 13/8 counted 3+3+3+2+2, A dorian; C lydian when hopeful
+    e=.198; hit=(0,3,6,9,11)
+    if mo=='hopeful':
+        B,c=[(36,(64,67,71,74)),(38,(62,66,69,74)),(33,(64,67,72,76)),(43,(62,67,71,74))][j%4]
+        [P(vibr(c[k]),t+q*e,g,p) for q,k,g,p in((0,0,.17,-.3),(2,2,.11,.1),(3,1,.14,.3),(5,3,.12,-.1),(6,2,.15,.2),(8,1,.10,-.3),(9,3,.15,.1),(11,2,.13,.35))]
+        [P(hpan(c[k]-12),t+q*e,.13,.25*(-1)**k) for q,k in((0,0),(4,1),(7,2),(10,0),(12,1))]
+        M_(bvib((78,76,79,74)[j%4],8*e),t+3*e,.045,-.2); M_(fretl(B,5.6*e),t,.2); M_(fretl(B+7 if B<40 else B-5,3.6*e,1),t+6*e,.15); M_(fretl(B+12 if B<38 else B,1.8*e),t+11*e,.13)
+        [K(udu(0),t+q*e,g) for q,g in((0,.2),(6,.13),(11,.12))]; [K(udu(1),t+q*e,.07,.2) for q in(3,9)]; [K(udu(2),t+q*e,.03,(-.4,.4)[q%2]) for q in(1,4,7,10,12)]
+    elif mo=='mystery':
+        B,c=[(33,(57,64,66)),(33,(57,64,67)),(38,(57,62,66)),(31,(59,62,66))][j%4]
+        [P(hpan(m),t+q*e,g,p) for q,m,g,p in((0,c[0],.17,-.2),(3,c[1],.12,.3),(6,c[2],.13,-.3),(9,c[1],.10,.1),(11,c[2]+(5 if j%2 else -2),.10,.4))]
+        M_(bvib((81,78,76,79)[j%4],10*e),t+1*e,.05,.3); M_(fretl(B,9*e),t,.17)
+        if j%2: P(vibr((88,86,90,83)[j%4]),t+5*e,.07,-.4)
+        K(udu(0),t,.17); K(udu(2),t+6*e,.045,.35); K(udu(2),t+8*e,.03,-.35)
+    else:
+        B,c=[(33,(57,60,64)),(33,(57,60,66)),(31,(55,59,62)),(29,(57,60,65))][j%4]
+        [P(marl(B+a),t+q*e,.20 if q in hit else .10,(-.2,.2)[q%2]) for q,a in enumerate((12,24,19,12,24,19,12,24,22,12,19,12,15 if j%4!=2 else 16))]
+        [P(vibr(c[k%3]+12),t+q*e,.12,(-.35,.35)[k%2]) for k,q in enumerate(hit)]
+        M_(fretl(B if B>30 else B+12,2.6*e),t,.18); M_(fretl(B+12,2.4*e,2),t+6*e,.12); M_(fretl(B+10,1.7*e),t+11*e,.12)
+        [K(udu(0),t+q*e,g) for q,g in((0,.27),(3,.15),(6,.2),(9,.15),(11,.18))]; [K(udu(1),t+q*e,.08,.25) for q in(5,8,10,12)]; [K(udu(2),t+q*e,.04,(-.45,.45)[q%2]) for q in(1,2,4,7)]
+        if j%2: M_(bvib((84,81,83,81)[j%4],5*e),t+7*e,.035,-.3)
+BAR=dict(anvil=2.574,iron=2.8,khonsu=2.94,helheim=2.64,titan=3.0,norse=2.2,aksak=2.16,quark=2.144,abyss=3.1,savanna=2.4,tango=2.0,waltz=1.8,monk=2.04,raga=2.56,chase=1.47)
+END=dict(anvil=((33,45,57,64,71),hpan),iron=((35,47,54,59,62),feltp),khonsu=((44,56,59,63,68),qan),helheim=((41,53,56,60,65),icet),titan=((39,51,58,63,66),gam),norse=((37,49,56,64,68),kant),aksak=((35,47,54,59,66),sant),quark=((34,49,58,61,65),glas),abyss=((35,47,54,62,66),harp),savanna=((45,57,61,64,69),kora),tango=((43,55,58,62,67),pno),waltz=((41,57,60,65,77),box),monk=((40,52,56,59,64),lute),raga=((38,50,57,62,66),lambda m:sitar(m,2.,1)),chase=((36,48,60,63,67),stac))
 def play(style):
     bar=BAR[style]; n=int((D-1.9)/bar); tend=n*bar; mood=None; j=0
     for i in range(n):
@@ -532,5 +566,5 @@ def play(style):
         j=0 if mo!=mood else j+1; mood=mo; globals()[style](t,j,i,mo,i>n-6)
     ms,ins=END[style]; [P(ins(m),tend+.04*k,.3) for k,m in enumerate(ms)]; [M_(bow(m,D-tend-.7,1500,0),tend,.06) for m in ms[1:4]]
     if style=='chase': K(timp(36),tend,.5)
-    plk[:]=filt(plk,dict(iron=4800,khonsu=5200,helheim=5000,titan=4600,norse=5200,aksak=5000,quark=5000,abyss=4600,savanna=5200,tango=4600,monk=3200,raga=3000,waltz=6000,chase=5000)[style],'low',1)  # take the edge off, a voice speaks over it
+    plk[:]=filt(plk,dict(anvil=4800,iron=4800,khonsu=5200,helheim=5000,titan=4600,norse=5200,aksak=5000,quark=5000,abyss=4600,savanna=5200,tango=4600,monk=3200,raga=3000,waltz=6000,chase=5000)[style],'low',1)  # take the edge off, a voice speaks over it
     print('score',style,n,'bars of',bar,'s, last chord at %.1f of %.1f'%(tend,D))
