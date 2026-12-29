@@ -5,11 +5,15 @@ const rnd=i=>{const s=Math.sin(i*127.1+11.7)*43758.5453;return s-Math.floor(s)};
 const at=(s,txt)=>{const w=D.words.filter(w=>w[0]==s);let j='',m=[];for(const x of w){m.push([j.length,x[1]]);j+=x[3]}const i=j.indexOf(txt);if(i<0)throw 'cue '+txt;return m.filter(x=>x[0]<=i).pop()[1]-D.scenes[s-1].start};
 const since=(t,t0,d=.45)=>pop((t-t0)/d);
 function lg(y0,y1,st){const q=g.createLinearGradient(0,y0,0,y1);st.forEach((c,i)=>q.addColorStop(i/(st.length-1),c));return q}
-function rr(x,y,w,h,r,f){g.beginPath();g.roundRect(x,y,w,h,r);if(f){g.fillStyle=f;g.fill()}}
-function circ(x,y,r,f){g.beginPath();g.arc(x,y,Math.max(0,r),0,7);g.fillStyle=f;g.fill()}
+// outlines: LWK is their thickness (1 = the old heavy line, .6 since the user found it too thick). Dark strokes get thinner, dark under-shapes shrink, and a close-up does not make them grow with the figure
+let LWK=.6;const DKC={},isDk=c=>{if(typeof c!='string'||c[0]!='#')return 0;if(c in DKC)return DKC[c];const h=c.length<5?[1,2,3].map(i=>parseInt(c[i]+c[i],16)):[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));return DKC[c]=Math.max(...h)<46?1:0};
+const zoomK=()=>{const m=g.getTransform(),z=Math.hypot(m.a,m.b);return z>1.1?Math.sqrt(1.1/z):1};
+const lwOf=(lw,f)=>{const k=1-(1-LWK*zoomK())*(f?1:.85);return lw>14&&!f?lw-(1-LWK)*9:lw>8&&!f?lw*(k+1)/2:lw*k};
+function rr(x,y,w,h,r,f){if(LWK<1&&w>16&&h>16&&w<900&&isDk(f)){const d=(1-LWK)*6.5;x+=d;y+=d;w-=2*d;h-=2*d}g.beginPath();g.roundRect(x,y,w,h,r);if(f){g.fillStyle=f;g.fill()}}
+function circ(x,y,r,f){if(LWK<1&&r>12&&isDk(f))r-=(1-LWK)*6;g.beginPath();g.arc(x,y,Math.max(0,r),0,7);g.fillStyle=f;g.fill()}
 function ell(x,y,a,b,f,rot=0){g.beginPath();g.ellipse(x,y,a,b,rot,0,7);g.fillStyle=f;g.fill()}
 function poly(p,f){g.beginPath();p.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));g.closePath();g.fillStyle=f;g.fill()}
-function path(d,f,s,lw=8){const p=new Path2D(d);if(f){g.fillStyle=f;g.fill(p)}if(s){g.strokeStyle=s;g.lineWidth=lw;g.lineCap='round';g.lineJoin='round';g.stroke(p)}}
+function path(d,f,s,lw=8){const p=new Path2D(d);if(f){g.fillStyle=f;g.fill(p)}if(s){g.strokeStyle=s;g.lineWidth=LWK<1&&isDk(s)?lwOf(lw,f):lw;g.lineCap='round';g.lineJoin='round';g.stroke(p)}}
 function txt(s,x,y,size,f='#fff',al='center',st,lw=14){g.font=`800 ${size}px K`;g.textAlign=al;g.textBaseline='alphabetic';if(st){g.strokeStyle=st;g.lineWidth=lw;g.lineJoin='round';g.strokeText(s,x,y)}g.fillStyle=f;g.fillText(s,x,y)}
 function tw(s,size){g.font=`800 ${size}px K`;return g.measureText(s).width}
 function at0(x,y,sc,fn,rot=0){if(sc<=0)return;g.save();g.translate(x,y);g.rotate(rot);g.scale(sc,sc);fn();g.restore()}

@@ -1,5 +1,5 @@
 // cine.js: one set of drawings, three finishes. LOOK 0 = A cinema light, 1 = B ink comic, 2 = C cut paper. Every shape is lit from one side (LT) and falls into shadow on the other. Needs only base.js.
-let LOOK=0;const INK='#0b0d14';
+let LOOK=0;if(typeof LWK!='undefined')LWK=1; /* thin outlines are for the cartoon only */ const INK='#0b0d14';
 const TAU=6.2832,Pt=d=>typeof d=='string'?new Path2D(d):d,BGP=new Path2D('M-5000 -5000 H5000 V5000 H-5000 Z');
 const rgb=c=>c[0]=='#'?[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)):c.match(/[\d.]+/g).slice(0,3).map(Number),mxc=(a,b,k)=>{a=rgb(a);b=rgb(b);return`rgb(${a.map((v,i)=>Math.round(v+(b[i]-v)*k))})`},mul=(a,b,k=1)=>{a=rgb(a);b=rgb(b);return`rgb(${a.map((v,i)=>Math.min(255,Math.round(v*b[i]/255*k)))})`},rga=(c,a)=>`rgba(${rgb(c)},${a})`;
 const NIGHT={x:1,key:'#eef3ff',amb:'#a9b6e2',sh:'#2c376e',rim:'#f2f7ff'},DAY={x:1,key:'#fff4dc',amb:'#ecc9a4',sh:'#8a5248',rim:'#fffbe6'},FIRE={x:-1,key:'#ffd8a0',amb:'#a8683c',sh:'#2c1418',rim:'#ffe2a8'},HALL={x:1,key:'#fff2dc',amb:'#a09aa8',sh:'#2c2a44',rim:'#fffaf0'},DUSK={x:1,key:'#ffd0a0',amb:'#b06a50',sh:'#2c1428',rim:'#ffe6b8'};

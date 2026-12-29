@@ -102,6 +102,7 @@ The user, 29 Dec 2026, found clip 22 (Moon Knight, หัวโต) better looki
 - The hero stands out from the background: light costume on a dark scene or the other way round, never the same hue behind the same hue.
 - Two or three colours that contrast (night blue, white and gold; then desert orange), and the palette changes from scene to scene. Not one colour all through (Hela: green and black).
 - Figures with small details: curls, stubble, folds, layers of clothing, an emblem.
+- **Thin outlines.** The user, 29 Dec 2026, about clip 23: "รู้สึกว่าเส้นที่ใช้วาดจะหนาไปหน่อย", to be changed from the next clip on. `base.js` now draws every dark outline at `LWK=.6` of the width written in the code and stops it growing in close-ups. Keep writing widths as before (6-9); for another thickness change `LWK` (1 = the old heavy line).
 - Soft light around the moon, eyes, weapons and lamps (`glow`).
 
 ## Drawing
