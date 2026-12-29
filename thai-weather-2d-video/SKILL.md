@@ -9,13 +9,13 @@ About a minute of 1080x1920 video, 30 fps, with a moving camera. A full build ta
 
 ## Steps
 
-1. **Folder.** `scripts/setup.sh <project>/_work_weather_<date> [previous work folder]`. Without the second argument it starts from `example-chomthong`. It reuses an existing Python venv or makes one in `~/.claude/venvs/thai-video`. Needs Microsoft Edge on Windows, Google Chrome on a Mac. Where a step says `python`, use the one in `venv.path` (a Mac has no `python` command).
+1. **Folder.** `scripts/setup.sh "<project>/work/NN อากาศ <date>" [previous work folder]`. Without the second argument it starts from `example-chomthong`. It reuses an existing Python venv or makes one in `~/.claude/venvs/thai-video`. Needs Microsoft Edge on Windows, Google Chrome on a Mac. Where a step says `python`, use the one in `venv.path` (a Mac has no `python` command).
 2. **Data.** `python scripts/fetch_weather.py` prints measured values (TMD, Air4Thai) and model estimates (Open-Meteo). Also search the news for this morning's Doi Inthanon summit reading and the TMD northern forecast (https://www.tmd.go.th/weather/region/northern).
 3. **Edit `weather.json`** (everything written in the picture) and **`script.json`** (`say` is spoken, `subs` is displayed). Rewrite the sentences to fit the day: a rainy or hot day needs different advice, not just different numbers.
 4. **Voice.** Already set to th-TH-NiwatNeural, the user's choice; no samples needed. See below.
 5. **Stills.** `build.sh still`, then look at `test/sheet.png`.
-6. **Build.** `build.sh all "../<title>.mp4"`, then look at `test/final_sheet.png`. Send the clip, with a post caption (short text, 4-5 hashtags, sources).
-7. **Cover.** The user also asked for one: fill `cover` in `weather.json` and run `"$(cat venv.path)" cover.py "../<title>.png"` with `PYTHONUTF8=1`. Look at `test/cover_check.png`, which shows the 3:4 crop of the profile grid at small size. Keep the `~` on estimated temperatures.
+6. **Build.** `build.sh all "<title>.mp4"`, then look at `test/final_sheet.png`. Send the clip, with a post caption (short text, 4-5 hashtags, sources).
+7. **Cover.** The user also asked for one: fill `cover` in `weather.json` and run `"$(cat venv.path)" cover.py "<title>.png"` with `PYTHONUTF8=1`. Look at `test/cover_check.png`, which shows the 3:4 crop of the profile grid at small size. Keep the `~` on estimated temperatures.
 
 ## Honest numbers
 

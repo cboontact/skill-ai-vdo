@@ -24,7 +24,7 @@ The user asked for a name for every look (29 Dec 2026).
 
 ## Steps that differ
 
-1. `scripts/setup.sh "<project>/_work_<topic>" A` (or B, C; a third argument is an earlier work folder). It runs the setup of thai-story-2d-video, takes out the cartoon libraries and puts in `cine.js`. The look is the number in the file `look` (0, 1, 2): changing it redraws the same scenes in another look.
+1. `scripts/setup.sh "<project>/work/NN <short Thai topic>" A` (or B, C; a third argument is an earlier work folder). It runs the setup of thai-story-2d-video, takes out the cartoon libraries and puts in `cine.js`. The look is the number in the file `look` (0, 1, 2): changing it redraws the same scenes in another look.
 2. Write `scenes.js`: `const S=[...]`, one function of `t` per scene. Best model: `example/scenes_magneto.js` (a whole clip, 16 scenes, about 75 shots); also `scenes_moon.js` (four scenes). All figures: `example/figures.js`, `example/people.js`. Cover: `example/cover_magneto.js`.
 3. Stills: `python cst.py NAME scenes.js [A|B|C] 1:0.9 2:3.4 ...` draws up to about 20 moments in 7 seconds to `test/NAME.png`. With captions and the TikTok mock: `build.sh check`.
 4. `build.sh voice | listen | cover | all | deliver` as before. There is no `cam.js`: camera and cuts are in the scenes.

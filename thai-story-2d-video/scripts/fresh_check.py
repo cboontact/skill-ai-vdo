@@ -1,7 +1,7 @@
 """Is the sound of this clip new? Compares script.json with every other work folder next to it. Exit 1 if the music style was used before or over a third of the effect kinds were."""
 import json,glob,os,sys
 me=os.path.abspath('.'); S=json.load(open('script.json',encoding='utf-8')); mine={a[0] for a in S.get('sfx',[])}; bad=0; used={}; old=[]
-for f in sorted(glob.glob('../_work*/script.json')):
+for f in sorted({os.path.abspath(p) for q in('../*','../work/*','../../_work*') for p in glob.glob(q+'/script.json')}):  # clips in work/ and older _work_* folders
     d=os.path.dirname(os.path.abspath(f))
     if os.path.normcase(d)==os.path.normcase(me): continue
     try: o=json.load(open(f,encoding='utf-8'))
