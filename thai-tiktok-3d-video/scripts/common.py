@@ -236,7 +236,7 @@ def fbm(P, scale, oct=4, seed=0.0):
     """slow but simple python noise over Nx3"""
     return np.array([noise.fractal(Vector(p) * scale + Vector((seed, seed * 2, seed * 3)), 1.0, 2.0, oct) for p in P])
 
-def text(name, body, size, mat, font='C:/Windows/Fonts/LeelaUIb.ttf', extrude=.0):
+def text(name, body, size, mat, font='C:/Windows/Fonts/LeelaUIb.ttf' if sys.platform == 'win32' else os.path.abspath('Kanit-ExtraBold.ttf'), extrude=.0):
     c = bpy.data.curves.new(name, 'FONT'); c.body = body; c.size = size; c.align_x = 'CENTER'; c.align_y = 'CENTER'; c.extrude = extrude
     c.font = bpy.data.fonts.load(font, check_existing=True); c.materials.append(mat)
     return link(bpy.data.objects.new(name, c))

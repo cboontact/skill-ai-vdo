@@ -1,3 +1,4 @@
+# -*- coding: utf-8 -*-
 import json
 W=json.load(open('vo/words.json',encoding='utf-8')); S=json.load(open('script.json',encoding='utf-8')); PJ=json.load(open('project.json',encoding='utf-8')); X=[0]+[s['start'] for s in PJ['scenes']]
 def A(n,x):

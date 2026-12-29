@@ -29,7 +29,7 @@ function maxw(){return Math.max(...C.map((c,i)=>{mk(i);cur=-1;return Math.max(..
 async def main():
     html=H%(base64.b64encode(open('Kanit-ExtraBold.ttf','rb').read()).decode(),json.dumps(out,ensure_ascii=False))
     async with async_playwright() as p:
-        b=await p.chromium.launch(channel='msedge')
+        b=await p.chromium.launch(channel='msedge' if sys.platform=='win32' else 'chrome')
         async def work(k,K):
             pg=await b.new_page(viewport=dict(width=1080,height=420)); await pg.set_content(html); await pg.evaluate('document.fonts.ready'); 
             if k==0: print('widest line (keep under 840 px)',await pg.evaluate('maxw()'))

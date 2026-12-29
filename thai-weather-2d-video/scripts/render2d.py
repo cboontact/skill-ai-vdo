@@ -8,7 +8,7 @@ html='<style>@font-face{font-family:K;src:url(data:font/ttf;base64,%s)}body{marg
 async def main():
     t=time.time(); test=sys.argv[1] not in('all','scene'); F=[int(x) for x in sys.argv[1:]] if test else list(range(NF)) if sys.argv[1]=='all' else [f for n in sys.argv[2:] for f in range(round(P['scenes'][int(n)-1]['start']*FPS),round(P['scenes'][int(n)-1]['end']*FPS))]; K=min(9,len(F))
     async with async_playwright() as p:
-        b=await p.chromium.launch(channel='msedge')
+        b=await p.chromium.launch(channel='msedge' if sys.platform=='win32' else 'chrome')
         async def work(k):
             pg=await b.new_page(); pg.on('pageerror',lambda e:print('JS',e)); await pg.set_content(html); await pg.evaluate("document.fonts.load('800 40px K')")
             for f in F[k::K]:

@@ -1,3 +1,4 @@
+# -*- coding: utf-8 -*-
 """names.py   how the voice reads a name: the spelling sent, a plain phonetic spelling of the right reading (+), and likely misreadings (-).
 Same sounds give almost the same recording (distance near 0). Edit T, or import test()."""
 import asyncio,edge_tts,subprocess,numpy as np,imageio_ffmpeg,sys

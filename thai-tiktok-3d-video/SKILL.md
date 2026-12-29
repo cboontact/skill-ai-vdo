@@ -22,7 +22,7 @@ Both write `frames/`, so narration, subtitles, sound and finishing are the same.
 
 ## Workflow
 
-Work in a `_work` folder inside the user's project. `scripts/setup.sh <project>/_work [humans]` copies the scripts there and installs packages (`humans` adds MPFB and its CC0 people assets). It needs Blender, Python and Microsoft Edge. Run everything from `_work`, using `venv/Scripts/python`.
+Work in a `_work` folder inside the user's project. `scripts/setup.sh <project>/_work [humans]` copies the scripts there and installs packages (`humans` adds MPFB and its CC0 people assets). It needs Blender, Python and Microsoft Edge (Google Chrome on a Mac). Run everything from `_work`, using `venv/Scripts/python` (`venv/bin/python` on a Mac).
 
 1. **Write `project.json`.** Start from `references/example-arsenic/project.json`; the fields are explained below.
 2. **Voice.** The user's chosen voice is th-TH-NiwatNeural with the settings in the example `project.json`: run `narrate.py build`. Only if another voice is wanted, `narrate.py sample VOICE...` reads the whole script in each candidate, and the user picks: you cannot hear them.

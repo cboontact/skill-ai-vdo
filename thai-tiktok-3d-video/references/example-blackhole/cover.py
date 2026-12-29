@@ -1,3 +1,4 @@
+# -*- coding: utf-8 -*-
 """cover.py  renders two cover pictures with the same ray tracer and adds the titles"""
 import json,base64,os,sys
 from playwright.sync_api import sync_playwright
@@ -11,7 +12,7 @@ html=html.replace('</script>',js+'</script>')
 T=[(200.5,'ถ้าตกลงไปใน','หลุมดำ?',150,268,'ปก 1 ถ้าตกลงไปในหลุมดำ.png'),(300.5,'ร่างจะยืดเป็น','สปาเกตตี!',148,216,'ปก 2 ร่างจะยืดเป็นสปาเกตตี.png')]
 font=base64.b64encode(open('Kanit-ExtraBold.ttf','rb').read()).decode()
 with sync_playwright() as p:
-    b=p.chromium.launch(channel='msedge',args=['--use-angle=vulkan','--enable-gpu','--ignore-gpu-blocklist','--disable-gpu-watchdog']); pg=b.new_page(viewport=dict(width=1080,height=1920)); pg.on('pageerror',lambda e:print('JS',e)); pg.set_content(html); pg.evaluate('init(1)')
+    b=p.chromium.launch(channel='msedge' if sys.platform=='win32' else 'chrome',args=['--use-angle='+('metal' if sys.platform=='darwin' else 'vulkan'),'--enable-gpu','--ignore-gpu-blocklist','--disable-gpu-watchdog']); pg=b.new_page(viewport=dict(width=1080,height=1920)); pg.on('pageerror',lambda e:print('JS',e)); pg.set_content(html); pg.evaluate('init(1)')
     ims=[pg.evaluate(f'frame({t[0]},8,.98)') for t in T]
     for im,(t,a,c,s1,s2,out) in zip(ims,T):
         tx=lambda x,y:f'<text x=540 y=455 font-size={s1} {x}>{a}</text><text x=540 y=705 font-size={s2} {y}>{c}</text>'; o='fill=#0a0508 stroke=#0a0508 stroke-width=44 stroke-linejoin=round'

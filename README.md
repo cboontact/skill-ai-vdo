@@ -40,8 +40,8 @@
 | | 2 มิติ (ทั้งสองตัว) | อากาศ | 3 มิติ |
 |---|:-:|:-:|:-:|
 | Claude Code | ✓ | ✓ | ✓ |
-| Python 3 ที่เรียกด้วยคำสั่ง `python` ได้ | ✓ | ✓ | ✓ |
-| Microsoft Edge | ✓ | ✓ | ✓ |
+| Python 3 ที่เรียกด้วยคำสั่ง `python` หรือ `python3` ได้ | ✓ | ✓ | ✓ |
+| Microsoft Edge (บน Mac ใช้ Google Chrome) | ✓ | ✓ | ✓ |
 | Bash (บน Windows ใช้ Git Bash จาก [Git for Windows](https://git-scm.com/download/win)) | ✓ | ✓ | ✓ |
 | อินเทอร์เน็ต | ✓ | ✓ | ✓ |
 | Node.js | ✓ | ✓ | ✓ |
@@ -49,11 +49,11 @@
 
 ไลบรารี Python จะติดตั้งให้เองตอนใช้ครั้งแรก สกิล 2 มิติกับอากาศใช้ร่วมกันที่ `~/.claude/venvs/thai-video` ส่วนสกิล 3 มิติติดตั้งแยกในโฟลเดอร์งาน
 
-ใช้งานจริงบน Windows 11 เท่านั้น ยังไม่ได้ลองบน macOS หรือ Linux
+ใช้งานจริงบน Windows 11 ส่วนบน Mac (ชิป Apple) ทดสอบแล้วทั้ง 4 ตัว: ทำคลิปอากาศจนจบ และเรนเดอร์ภาพทดสอบของอีก 3 ตัว ยังไม่ได้ลองบน Linux
 
 ## ติดตั้ง
 
-เปิด Git Bash แล้วสั่ง
+เปิด Git Bash (บน Mac ใช้ Terminal) แล้วสั่ง
 
 ```bash
 git clone https://github.com/cboontact/skill-ai-vdo.git

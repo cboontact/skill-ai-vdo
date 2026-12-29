@@ -1,3 +1,4 @@
+# -*- coding: utf-8 -*-
 """Writes script.json: each entry is (say, subs, tail)."""
 import json,re,os
 L=[

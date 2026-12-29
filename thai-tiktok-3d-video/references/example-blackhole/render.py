@@ -6,7 +6,7 @@ D=dict(words=W,scenes=[dict(start=s['start'],end=s['end']) for s in P['scenes']]
 mode,sc,N=sys.argv[1],float(sys.argv[2]),int(sys.argv[3]); NF=round(P['duration']*24)
 html='<style>@font-face{font-family:K;src:url(data:font/ttf;base64,%s)}</style><i style="font:800 20px K">ก</i><script>const D=%s,FA=%s,FB=%s;%s;%s</script>'%(base64.b64encode(open('Kanit-ExtraBold.ttf','rb').read()).decode(),json.dumps(D,ensure_ascii=False),json.dumps(rd('sh.glsl')),json.dumps(rd('res.glsl')),rd('story.js'),rd('gl.js'))
 with sync_playwright() as p:
-    b=p.chromium.launch(channel='msedge',args=['--use-angle='+os.environ.get('ANGLE','vulkan'),'--enable-gpu','--ignore-gpu-blocklist','--disable-gpu-watchdog'])
+    b=p.chromium.launch(channel='msedge' if sys.platform=='win32' else 'chrome',args=['--use-angle='+os.environ.get('ANGLE','metal' if sys.platform=='darwin' else 'vulkan'),'--enable-gpu','--ignore-gpu-blocklist','--disable-gpu-watchdog'])
     pg=b.new_page(); pg.on('pageerror',lambda e:print('JS',e)); pg.set_content(html); pg.evaluate("document.fonts.load('800 40px K')"); k=time.time(); print(pg.evaluate(f'init({sc})'),'compile',round(time.time()-k,1),flush=True)
     go=lambda t,q:base64.b64decode(pg.evaluate(f'frame({t},{N},{q})').split(',')[1])
     if mode=='test':

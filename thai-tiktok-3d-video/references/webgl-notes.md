@@ -1,6 +1,6 @@
 # WebGL ray tracer notes
 
-Second way to make the 3D frames: shaders run on the graphics chip inside Microsoft Edge (Playwright), without Blender. The black hole clip took 0.2-0.3 s a frame at 1080x1920 with 6 samples on Intel integrated graphics; Blender needed over an hour for the same length.
+Second way to make the 3D frames: shaders run on the graphics chip inside Microsoft Edge, or Google Chrome on a Mac (Playwright), without Blender. The black hole clip took 0.2-0.3 s a frame at 1080x1920 with 6 samples on Intel integrated graphics; Blender needed over an hour for the same length.
 
 **Good for:** space, planets, light, glowing particles, an astronaut, abstract or microscopic worlds, anything that can be described with formulas. **Use Blender for:** realistic people, rooms, glassware, detailed props.
 
@@ -22,7 +22,7 @@ Second way to make the 3D frames: shaders run on the graphics chip inside Micros
 4. `render.py all 1 6` in the background, then `finish.py`. After a fix, delete only the frames that changed and run `finish.py OUT.mp4 3 5` to rebuild scenes 3 and 5.
 
 ## Lessons
-- The first frame takes 5-60 s while the shader compiles; the rest are fast. `ANGLE=vulkan` is the default because `d3d11` crashed on this large shader. If the printed renderer says SwiftShader, it is running on the processor, not the graphics chip.
+- The first frame takes 5-60 s while the shader compiles; the rest are fast. `ANGLE=vulkan` is the default on Windows (`metal` on a Mac) because `d3d11` crashed on this large shader. If the printed renderer says SwiftShader, it is running on the processor, not the graphics chip.
 - `mode` bits: 1 black hole and sky, 2 astronaut, 4 Earth. `aK` stretches the astronaut, `aCut` dissolves it into light from the feet up, `aTint` shifts its colour, `infall` lets the camera fall through the horizon.
 - `win` in res.glsl draws a window frame. The user does not want frames, so leave it at 0.
 - White suits and clouds overexpose easily: keep surface colours near 0.55 and lower the lights before touching exposure.
