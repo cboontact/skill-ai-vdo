@@ -7,6 +7,7 @@ savanna: kora, balafon, talking drum, djembe, shaker, bell, voices, 12/8 in A mi
 abyss: clay flute, harp, slit log drum, conch, whale song, slow 5/4 in B dorian
 quark: glass bells and soft synth plucks in groups of 3+3+3+3+4 with echoes, sub bass, small clicks, wide synth chords, 4/4 in B flat minor / D flat
 aksak: hammered dulcimer, clarinet, oud, goblet drum, ticking clock, low strings, 9/8 counted 2+2+2+3 in F sharp hijaz / B minor
+jade: bending zither, two-string fiddle, bamboo flute, pear lute, bronze bells, hide drum, wooden fish, small gong, slow 4/4 in five notes, C minor / E flat (clip 25)
 iron: solo cello, bowed saw, felt piano, tuba, struck iron rails, slow 5/4 as 3+2 in B minor / D (clip 23)
 khonsu: reed flute, qanun, double clarinet, snared frame drum, sistrum, backwards piano, slow 7/4 as 4+3 in G sharp hijaz / E (clip 22)
 helheim: glass harmonica, bass clarinet, far women's voices, ice bells, bowed double bass, ribs and heartbeat, 11/8 as 3+3+3+2 in F minor / A flat (clip 21)
@@ -557,8 +558,48 @@ def anvil(t,j,i,mo,last):  # 13/8 counted 3+3+3+2+2, A dorian; C lydian when hop
         M_(fretl(B if B>30 else B+12,2.6*e),t,.18); M_(fretl(B+12,2.4*e,2),t+6*e,.12); M_(fretl(B+10,1.7*e),t+11*e,.12)
         [K(udu(0),t+q*e,g) for q,g in((0,.27),(3,.15),(6,.2),(9,.15),(11,.18))]; [K(udu(1),t+q*e,.08,.25) for q in(5,8,10,12)]; [K(udu(2),t+q*e,.04,(-.45,.45)[q%2]) for q in(1,2,4,7)]
         if j%2: M_(bvib((84,81,83,81)[j%4],5*e),t+7*e,.035,-.3)
-BAR=dict(anvil=2.574,iron=2.8,khonsu=2.94,helheim=2.64,titan=3.0,norse=2.2,aksak=2.16,quark=2.144,abyss=3.1,savanna=2.4,tango=2.0,waltz=1.8,monk=2.04,raga=2.56,chase=1.47)
-END=dict(anvil=((33,45,57,64,71),hpan),iron=((35,47,54,59,62),feltp),khonsu=((44,56,59,63,68),qan),helheim=((41,53,56,60,65),icet),titan=((39,51,58,63,66),gam),norse=((37,49,56,64,68),kant),aksak=((35,47,54,59,66),sant),quark=((34,49,58,61,65),glas),abyss=((35,47,54,62,66),harp),savanna=((45,57,61,64,69),kora),tango=((43,55,58,62,67),pno),waltz=((41,57,60,65,77),box),monk=((40,52,56,59,64),lute),raga=((38,50,57,62,66),lambda m:sitar(m,2.,1)),chase=((36,48,60,63,67),stac))
+# ---- clip 25, Ta Lo: plucked zither that bends, two-string fiddle, bamboo flute with a buzzing skin, pear lute, bronze bells, big hide drum, wooden fish, small gong
+@cached
+def zhen(m,b=0): x=norm(ks_(f0(m),2.6,.9,.9975)); n,t=tt_(2.2); p=np.cumsum(2**(-b/12*np.exp(-t/.09))*(1+.0035*np.minimum(1,t/.35)*np.sin(2*np.pi*5.4*t))); return cut(norm(np.interp(p,np.arange(len(x)),x)*np.exp(-t/1.5)),.0015,.3)
+def erhu(m,d,sl=2):  # slides up into the note, wide late vibrato, nasal box
+    n,t=tt_(d); f=f0(m)*2**(-sl/12*np.exp(-t/.07))*(1+.011*np.clip((t-.18)/.35,0,1)*np.sin(2*np.pi*5.7*t)); w=2*np.pi*np.cumsum(f)/SR; x=sum(np.sin(h*w+h*.4)/h**.9*(1.7 if h in(3,4) else 1) for h in range(1,13)); return cut(norm(filt(x+.05*R2.normal(size=n),[250,3600],'band')*(.75+.25*np.sin(np.pi*np.minimum(1,t/d)))),.07,.16)
+def dizi(m,d,gr=0):
+    n,t=tt_(d); f=f0(m)*2**(gr/12*(t<.07))*(1+.007*np.clip((t-.2)/.4,0,1)*np.sin(2*np.pi*5.2*t)); w=2*np.pi*np.cumsum(f)/SR; x=np.sin(w)+.42*np.sin(2*w)+.2*np.sin(3*w)+.12*np.sin(4*w); return cut(norm(x+.12*filt(np.tanh(3*x),2600,'high')+.10*filt(R2.normal(size=n),[1200,5000],'band')),.045,.12)
+@cached
+def pipa(m): return cut(norm(ks_(f0(m),.55,1.,.985)+.12*filt(R2.normal(size=int(.55*SR)),[1500,5000],'band')*np.exp(-np.arange(int(.55*SR))/SR/.004)),.001,.08)
+@cached
+def bzho(m): n,t=tt_(3.2); f=f0(m); return cut(norm(sum(a*np.sin(2*np.pi*f*r*t+r)*np.exp(-t/q) for r,a,q in((1,1,1.1),(1.19,.32,.7),(2,.45,.6),(2.83,.22,.3),(4.1,.12,.12)))),.003,.6)
+@cached
+def tangu(k):  # 0 middle of the skin, 1 rim, 2 wooden fish low, 3 wooden fish high
+    n,t=tt_(.9)
+    if k==0: return cut(norm(np.sin(2*np.pi*(61*t+2.2*(1-np.exp(-t/.04))))*np.exp(-t/.26)+.4*np.sin(2*np.pi*103*t)*np.exp(-t/.14)+.4*filt(R2.normal(size=n),[120,900],'band')*np.exp(-t/.02)),.001,.2)
+    if k==1: return cut(norm(filt(R2.normal(size=n),[600,3600],'band')*np.exp(-t/.012)+.5*np.sin(2*np.pi*390*t)*np.exp(-t/.03))[:int(.3*SR)],.0008,.1)
+    f=(410,640)[k-2]; return cut(norm(np.sin(2*np.pi*f*t)*np.exp(-t/.035)+.4*np.sin(2*np.pi*f*2.3*t)*np.exp(-t/.014))[:int(.3*SR)],.001,.1)
+@cached
+def xluo(g=0): n,t=tt_(1.5); f=(560 if g else 430)*(1+.13*(1-np.exp(-t/.11))); w=2*np.pi*np.cumsum(f)/SR; return cut(norm(np.sin(w)*np.exp(-t/.3)+.6*np.sin(1.53*w)*np.exp(-t/.2)+.4*np.sin(2.41*w)*np.exp(-t/.13)+.2*filt(R2.normal(size=n),[1000,5000],'band')*np.exp(-t/.03)),.002,.3)
+def jade(t,j,i,mo,last):  # slow 4/4, C minor five notes (C Eb F G Bb); E flat major when hopeful
+    e=.42; S5=(51,53,55,58,60,63,65,67,70,72,75,77,79,82,84,87)
+    if mo=='hopeful':
+        B,k0=[(39,1),(36,0),(41,2),(46,3)][j%4]
+        [P(zhen(S5[k0+a],b),t+q*e/2,g,p) for q,a,b,g,p in((0,2,0,.17,-.35),(1,4,0,.10,-.15),(2,5,0,.12,0),(3,7,0,.10,.2),(4,9,2,.15,.35),(7,7,0,.09,.2),(8,5,0,.13,-.1),(10,4,0,.10,-.25),(12,6,2,.13,.1),(14,8,0,.10,.3))]
+        [M_(dizi(m,d*e,gr),t+q*e,.052,-.2) for q,m,d,gr in[((0,75,2.8,2),(3,79,.9,0),(4,82,3.4,0)),((0,79,1.8,3),(2,77,.9,0),(3,75,.9,0),(4,72,3.4,0)),((0,77,2.8,2),(3,75,.9,0),(4,79,3.4,2)),((0,82,1.8,0),(2,79,1.8,0),(4,77,1.8,0),(6,75,1.8,2))][j%4]]
+        P(bzho(B+12),t,.13,.2); P(ub(B),t,.2); P(ub(B+7),t+4*e,.13); M_(bow(B+12,8*e-.5,1100,0),t,.05)
+        K(tangu(0),t,.13); [K(tangu(k),t+q*e,g,p) for k,q,g,p in((2,2,.05,-.3),(3,3,.035,.3),(2,6,.05,-.3),(3,7,.035,.3),(3,7.5,.025,.3))]
+    elif mo=='mystery':
+        B,m=[(36,(60,67,75)),(39,(63,70,77)),(41,(65,72,79)),(43,(62+1,70,74+1))][j%4]
+        P(zhen(m[0]),t,.17,-.3); P(zhen(m[1],2),t+1.5*e,.12,.1); P(zhen(m[2],2),t+3*e,.13,.35); P(zhen(m[1]),t+6*e,.08,-.1)
+        M_(erhu((72,75,77,70)[j%4],5.4*e,(2,5,2,3)[j%4]),t+2*e,.05,-.15); P(bzho(B+12),t,.11,.25); M_(bow(B,8*e-.5,700,0),t,.07); K(tangu(0),t,.10); K(tangu(2),t+5*e,.04,-.35); K(tangu(3),t+5.5*e,.028,.35)
+        if j%2: M_(dizi((84,87,82,84)[j%4],1.6*e,2),t+6.2*e,.025,.4)
+    else:
+        B,c=[(36,(60,63,67)),(36,(60,65,67)),(41,(60,63,65)),(34,(58,65,67))][j%4]
+        [P(pipa(c[(0,1,2,1,0,2,1,2)[q%8]]+(12 if q in(6,7,14,15) else 0)),t+q*e/2,.15 if q%4==0 else .085,(-.3,.3)[q%2]) for q in range(16)]
+        [P(pipa(c[2]+12),t+7*e+k*e/6,.05+.008*k,.35) for k in range(6)]
+        [M_(erhu(m,d*e,2),t+q*e,.055,-.1) for q,m,d in[((0,72,3),(3,75,.9),(4,70,3.6)),((0,79,2),(2,77,1.8),(4,75,3.6)),((0,77,3),(3,79,.9),(4,72,3.6)),((0,70,1.9),(2,72,1.9),(4,67,3.6))][j%4]]
+        [M_(stac(B+a),t+q*e,.10) for q,a in((0,0),(1.5,0),(3,7),(4,0),(5.5,0),(7,3))]
+        [K(tangu(0),t+q*e,g) for q,g in((0,.27),(1.5,.13),(3,.17),(4,.22),(5.5,.13),(6.5,.12),(7,.17))]; [K(tangu(1),t+q*e,.055,(-.4,.4)[int(q)%2]) for q in(2,6,6.25)]
+        if j%2==0: K(xluo(j%4//2),t,.055,.3)
+BAR=dict(jade=3.36,anvil=2.574,iron=2.8,khonsu=2.94,helheim=2.64,titan=3.0,norse=2.2,aksak=2.16,quark=2.144,abyss=3.1,savanna=2.4,tango=2.0,waltz=1.8,monk=2.04,raga=2.56,chase=1.47)
+END=dict(jade=((36,48,55,63,67),zhen),anvil=((33,45,57,64,71),hpan),iron=((35,47,54,59,62),feltp),khonsu=((44,56,59,63,68),qan),helheim=((41,53,56,60,65),icet),titan=((39,51,58,63,66),gam),norse=((37,49,56,64,68),kant),aksak=((35,47,54,59,66),sant),quark=((34,49,58,61,65),glas),abyss=((35,47,54,62,66),harp),savanna=((45,57,61,64,69),kora),tango=((43,55,58,62,67),pno),waltz=((41,57,60,65,77),box),monk=((40,52,56,59,64),lute),raga=((38,50,57,62,66),lambda m:sitar(m,2.,1)),chase=((36,48,60,63,67),stac))
 def play(style):
     bar=BAR[style]; n=int((D-1.9)/bar); tend=n*bar; mood=None; j=0
     for i in range(n):
@@ -566,5 +607,5 @@ def play(style):
         j=0 if mo!=mood else j+1; mood=mo; globals()[style](t,j,i,mo,i>n-6)
     ms,ins=END[style]; [P(ins(m),tend+.04*k,.3) for k,m in enumerate(ms)]; [M_(bow(m,D-tend-.7,1500,0),tend,.06) for m in ms[1:4]]
     if style=='chase': K(timp(36),tend,.5)
-    plk[:]=filt(plk,dict(anvil=4800,iron=4800,khonsu=5200,helheim=5000,titan=4600,norse=5200,aksak=5000,quark=5000,abyss=4600,savanna=5200,tango=4600,monk=3200,raga=3000,waltz=6000,chase=5000)[style],'low',1)  # take the edge off, a voice speaks over it
+    plk[:]=filt(plk,dict(jade=5000,anvil=4800,iron=4800,khonsu=5200,helheim=5000,titan=4600,norse=5200,aksak=5000,quark=5000,abyss=4600,savanna=5200,tango=4600,monk=3200,raga=3000,waltz=6000,chase=5000)[style],'low',1)  # take the edge off, a voice speaks over it
     print('score',style,n,'bars of',bar,'s, last chord at %.1f of %.1f'%(tend,D))
