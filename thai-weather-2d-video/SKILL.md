@@ -5,7 +5,7 @@ description: Makes a finished vertical (9:16) Thai weather-report clip for TikTo
 
 # Thai weather clip in 2D
 
-About a minute of 1080x1920 video, 24 fps. A full build takes roughly 1.5 minutes on this PC, so a morning report can go out the same morning. The user liked the look of the first clip (28 Dec 2026): keep that style.
+About a minute of 1080x1920 video, 30 fps, with a moving camera. A full build takes roughly 3 minutes on this PC, so a morning report can go out the same morning. The user liked the look of the first clip (28 Dec 2026): keep that style.
 
 ## Steps
 
@@ -20,6 +20,7 @@ About a minute of 1080x1920 video, 24 fps. A full build takes roughly 1.5 minute
 ## Honest numbers
 
 - Say what is measured, forecast or estimated, on the card (`*_note`). No weather or PM2.5 station was found in Chom Thong district: its figures are model estimates ("ประมาณ", `~`), and dust comes from the nearest station, named on screen (Hot).
+- The TMD station feed was empty until after 07:45 on 29 Dec 2026. Then the airport report does for the city at 07:00: `https://aviationweather.gov/api/data/metar?ids=VTCC&hours=5` (0000Z = 07:00), labelled สนามบินเชียงใหม่.
 - If this morning's summit reading is not published yet, give yesterday's and say so in both voice and picture. Never present an old value as today's.
 - Open-Meteo runs low for daytime highs here (27 Dec 2026: 27 against 30.9 measured in the city). Prefer the TMD regional range.
 - Air4Thai values are 24-hour averages; the Thai limit is 37.5.
@@ -51,6 +52,7 @@ The user asked for a **male** voice that speaks **correct Thai and sounds natura
 | อัลตรอน | Altron | plain spelling = อันตรอน |
 | อิลลูมินาติ | อิลลูมินา ติ | plain ending is read นาด; never ตี้ |
 | สเตรนจ์ | สะเตรนจ์ | |
+| องศา | \u200bองศา | 29 Dec 2026: หก, สี่, กี่ ran into it (สิบหกองศา heard as สิ-ฟอง-ศา). Keep this in `say_as` for every weather clip |
 | วิชานติ | วิชาญ ติ | the user, 28 Dec 2026: วิ-ชาน-ติ, not วิ-ชา-นิต. Plain วิชานติ comes out as วิชานิต. วิชาญติ works inside a sentence, but before a pause ติ goes silent as in ชาติ; the space cures both. `gap.py` of thai-story-2d-video must show a silent gap of 50 ms or more at 65-80% of the word |
 | คธอน | คะธอน | |
 | วาร์เน | วาเน | |
@@ -66,7 +68,12 @@ The user asked for a **male** voice that speaks **correct Thai and sounds natura
 - `script.json`: `voice`, `rate`, `takes`, `sentence_gap`, `word_shift` (last figure from `pause_check.py`), optional `mood` (`hopeful` or `mystery`) and `sfx`; `scenes` with `say`, `subs`, optional `lead` and `tail` in seconds. `subs` markup: `;` next caption, `/` new line, `|` next word group, `*` yellow, trailing `_` a space. It must contain exactly the words of `say`. Keep each line under 800 px, which `subs.py` prints.
 - `weather.json`: chips are `{icon, label, cue}`; `cue` is the spoken word that makes the chip appear. Icons: `clear cloudy fog wind norain rain cold hot`. At most two chips in the city scene and three in the main scene. Leave `frost` empty when there is none.
 - `scene.js`: one function per scene, drawn on canvas: 1 title with sunrise, 2 Chiang Mai city gate, 3 Chom Thong temple and fields, 4 Doi Inthanon, 5 dust, 6 closing. `at(scene, 'word')` gives the time a word is spoken, so a cue missing from `say` stops with an error: change both together. In scene 3 the jacket goes on at `เสื้อ`, in scene 5 the mask at `ใส่`. `person()` takes `mouth, wave, jacket, mask, shiver, hug, breath`. For rain, heat or another district redraw the sky and landmark of that scene.
+- Text and cards go inside `hud(()=>...)`, which stays still while `CAM` moves the picture; `TR` lists the five scene changes (cloud whip iris lift fog). Change the order, the camera, the outfit colours in `person()` and the opening line from one day to the next.
+- `mk_sfx.py` places about 20 effects on spoken words: keep its cues in step with `script.json`. `score` names the music in `score.py`; `ranat` (wooden xylophone, G pentatonic) was used on 29 Dec 2026, so pick or write another when the user tires of it.
+- `python tiktok_check.py test/tk.png 1:3 2:4` (scene:second) draws the app over stills, for checking only; `python smooth.py CLIP.mp4` finds jumps.
 - Keep subjects above y = 1185. Captions sit around y 1320.
+
+**Background at one steady level.** The user, 29 Dec 2026, after clip 15: "ปรับเสียงพื้นหลังให้สม่ำเสมอ ตอนนี้ เวลาไม่พูดเสียงมันดังขึ้นมา". `audio.py` used to raise the music about 11 dB in every pause; now it stays at one level and evens out loud and quiet sections. It prints `STEADY BED?`: that line must say ok (within 2 dB) before delivery. Never bring back ducking that lets the music swell between sentences. The user heard this level in the Talokan clip (16) and chose it for all later clips ("กำลังดี", 29 Dec 2026): voice about 18 dB over the music in the speech band. Keep `M*db(-8.5)` and do not ask about it again.
 
 ## Before the user posts
 
@@ -74,6 +81,6 @@ Say that you could not listen to it, mention TikTok's AI-generated label, and th
 
 ## Keep text clear of TikTok's interface
 
-Measured from the user's iPhone on 28 Dec 2026: the app covers y < 253 (tabs), x > 900 from y 990 down (buttons) and y > 1595 (name, caption), and tall phones crop about 52 px off each side. All text belongs in x 80-900, y 262-1560. Captions sit at centre x 480, y 1320, lines up to 800 px. The picture stays full screen: move only the text, never add a frame or shrink the art. The example `scene.js` predates this rule: move its headings and cards below y 262 before the next clip. The zones are drawn in `tiktok_check.py` of the thai-story-2d-video skill.
+Measured from the user's iPhone on 28 Dec 2026: the app covers y < 253 (tabs), x > 900 from y 990 down (buttons) and y > 1595 (name, caption), and tall phones crop about 52 px off each side. All text belongs in x 80-900, y 262-1560. Captions sit at centre x 480, y 1320, lines up to 800 px. The picture stays full screen: move only the text, never add a frame or shrink the art. The example `scene.js` follows this since 29 Dec 2026. The zones are drawn in `tiktok_check.py` of the thai-story-2d-video skill.
 
 Finished clips go to `<project>/คลิปพร้อมโพสต์/NN <title>/` with the cover and `แคปชันโพสต์.txt`, numbered after the last one.

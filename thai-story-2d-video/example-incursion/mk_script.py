@@ -41,6 +41,7 @@ for i,x in enumerate(L,1):
     if a!=b: k=next((k for k,(p,q) in enumerate(zip(a,b)) if p!=q),min(len(a),len(b))); print('DIFF',i,a[max(0,k-10):k+15],'|',b[max(0,k-10):k+15])
     d=dict(say=x[0],subs=x[1]); 
     if len(x)>2: d['tail']=x[2]
+    if len(x)>3: d['lead']=x[3]
     sc.append(d)
-AS={'คอมิก':'คอหมิก','ดาร์กโฮลด์':'ดาร์กโฮล','มาร์เวล':'มาร์เวลล์','อัลตรอน':'Altron','อิลลูมินาติ':'อิลลูมินา ติ','สเตรนจ์':'สะเตรนจ์','คธอน':'คะธอน','วาร์เน':'วาเน'}  # words the voice misreads -> spelling sent to it; captions keep the real word
+AS={'ชาร์ลส์':'ชาน','ค่ายกักกัน':'ค่าย\u200bกัก\u200bกัน','มูนไนท์':'มูน\u200bไนท์','อิสรภาพ':'อิดสะ\u200bหระพาบ','นกยักษ์':'นก\u200bยัก\u200b','สมดุล':'\u200bสม\u200bดุน\u200b','ที่ดินแดน':'ที่\u200bดินแดน','เฮล่า':'\u200bเฮล่า\u200b','ไททัน':'\u200bไท\u200bทัน\u200b','มณีความ':'มณี\u200bความ','แอสการ์ด':'\u200bแอส\u200bกาด\u200b','ฮัลค์':'ฮัก','ซิลวี':'ซิลวี่','คอมิก':'คอหมิก','ดาร์กโฮลด์':'ดาร์กโฮล','มาร์เวล':'มาร์เวลล์','อัลตรอน':'Altron','อิลลูมินาติ':'อิลลูมินา ติ','สเตรนจ์':'สะเตรนจ์','คธอน':'คะธอน','วาร์เน':'วาเน'}  # words the voice misreads -> spelling sent to it; captions keep the real word
 json.dump(dict(fps=30,say_as=AS,voice='th-TH-NiwatNeural',rate='+0%',takes='sentence',sentence_gap=.38,word_shift=.06,scenes=sc,music=S.get('music',[dict([('from',0),('to',-1),('mood','mystery')])]),sfx=S.get('sfx',[['whoosh',1,.3]])),open('script.json','w',encoding='utf-8'),ensure_ascii=False,indent=1)

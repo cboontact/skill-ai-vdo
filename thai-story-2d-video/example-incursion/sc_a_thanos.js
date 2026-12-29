@@ -1,0 +1,87 @@
+const VIO='#5f34a0',GRN='#1f7a5a',SEA='#0f6aa8',TEA='#0e7f86',MAG='#b0287e',ORA='#c25a12';
+const up1=(t,t0,d=.4)=>ss((t-t0)/d);
+const ring=(x,y,r,k,c='#ffdd57')=>{if(k>0)at0(x,y,k,()=>{g.beginPath();g.arc(0,0,r,0,7);g.strokeStyle='#0c1420';g.lineWidth=20;g.stroke();g.strokeStyle=c;g.lineWidth=11;g.stroke()})};
+const veil1=(k,c='4,2,18')=>{if(k>0){g.fillStyle=`rgba(${c},${k})`;g.fillRect(-300,-300,1800,2800)}};
+// falling through rings of light
+const fall=(t,sp=1,x=540,y=800)=>{qbg(t,2,2);for(let i=0;i<11;i++){const u=((t*.42*sp+i/11)%1),r=40+u*u*1300;g.beginPath();for(let j=0;j<=40;j++){const A=j*.15708;g.lineTo(x+Math.cos(A)*r*(1+.06*Math.sin(A*5+i*2+t*2)),y+Math.sin(A)*r*(1+.06*Math.cos(A*4+i)))}g.strokeStyle=['rgba(55,224,255,','rgba(255,79,184,','rgba(255,178,74,'][i%3]+(u*.75)+')';g.lineWidth=8+u*46;g.stroke()}for(let i=0;i<26;i++){const u=(t*.9*sp+rnd(i))%1,A=i*2.4,r=60+u*u*1200;path(`M${x+Math.cos(A)*r} ${y+Math.sin(A)*r} L${x+Math.cos(A)*r*1.12} ${y+Math.sin(A)*r*1.12}`,null,`rgba(255,255,255,${u*.7})`,3+u*7)}glow(x,y,260,'255,255,255',.75)};
+const shrinkRings=(x,y,t,k,c='255,90,90')=>{if(k>0&&k<1)for(let i=0;i<3;i++){const u=cl(k*1.3-i*.15);g.beginPath();g.arc(x,y,Math.max(1,300*(1-u)),0,7);g.strokeStyle=`rgba(${c},${.9*(1-u)})`;g.lineWidth=14;g.stroke()}};
+const dust=(x,y,t,k,n=46,c='#8a6a58')=>{if(k>0&&k<1)for(let i=0;i<n;i++){const u=cl(k*1.6-rnd(i)*.6);if(u>0&&u<1){const X=x+(rnd(i+5)-.5)*170+u*(160+rnd(i+9)*190),Y=y-rnd(i+2)*480-u*(60+rnd(i+7)*150);al(1-u,()=>at0(X,Y,1,()=>rr(-8,-8,16,16,3,c),u*5+i))}}};
+const eoo=x=>1-(1-cl(x))**4;
+const L=(s,k,bg,z=96,fg='#fff')=>lab(s,300,k,bg,fg,490,z);
+const pan=(x0,w,fn)=>{g.save();g.beginPath();g.rect(x0,-300,w,2800);g.clip();fn();g.restore()};
+const rays=(x,y,t,c='255,230,170',a=.12)=>{for(let i=0;i<14;i++){const A=i*.4488+t*.1;poly([[x,y],[x+Math.cos(A)*1700,y+Math.sin(A)*1700],[x+Math.cos(A+.2)*1700,y+Math.sin(A+.2)*1700]],`rgba(${c},${a})`)}};
+const sword=()=>{rr(-9,-300,18,290,6,'#dfe6f2');rr(-2,-290,5,270,2,'#8a94a8');rr(-40,-22,80,16,6,GDK);rr(-9,-8,18,46,6,'#6a3f1a')};
+const cvar=[[ '#1f7a4e','#4a2a86'],['#8a2a3a','#3a1a5a'],['#2a4a9a','#c9872a'],['#c9872a','#4a2a1c'],['#7a2a8a','#1c5a6a'],['#2a7a8a','#6a2a3a'],['#5a5a6a','#a02a3a']];
+const KV=(i,x,y,s,t,o={})=>KG(x,y,s,t,{c:cvar[i%7][0],d:cvar[i%7][1],...o});
+const dagger=()=>{path('M-7 -10 L0 -130 L7 -10 Z','#dfe8f4','#0e0b18',4);rr(-22,-14,44,10,4,GDK);rr(-6,-6,12,34,4,'#2a4a34')};
+const sway=(t,a=.3,w=8)=>Math.sin(t*w)*a;
+const tnH=(x,y,s,a)=>[x+s*(158+256*Math.sin(a)),y+s*(-428+256*Math.cos(a))]; // where the glove is when the arm is straight
+const bowl=(x,y,s,k)=>at0(x,y,s,()=>{if(k>.05){for(let i=0;i<14;i++){if(i>=Math.ceil(k*14))break;const R=i<6?0:i<11?1:2,X=R==0?-115+i*46:R==1?-92+(i-6)*46:-46+(i-11)*46;circ(X,-30-R*42,29,LN);circ(X,-30-R*42,24,['#e8a040','#c8503a','#8ac04a'][i%3]);path(`M${X} ${-54-R*42} q6 -14 16 -14`,null,'#3a6a2a',6)}}path('M-160 -20 H160 Q140 110 60 116 H-60 Q-140 110 -160 -20 Z','#5a7ab0',LN,8);rr(-60,112,120,20,6,LN)});
+const meter=(x,y,w,k,c)=>{rr(x-w/2-8,y-8,w+16,66,33,LN);rr(x-w/2,y,w,50,25,'#33304a');if(k>.02)rr(x-w/2,y,Math.max(50,w*k),50,25,c)};
+const street=(t)=>{sky(['#2a4a7a','#8ab0d0','#ffe0b8']);city(1150,3,'#5a7a9a','#ffe8a0',300,420);ground2(1150,'#6a7080','#2a2c3a')};
+const PPL=[['#e07a4a','#a8502a'],['#5a9ad0','#35689a'],['#d05a8a','#93355c'],['#6ac07a','#3a8a4a'],['#c8a040','#8a6a20'],['#8a6ac8','#5a4090']];
+const psn=(i,x,y,s,t,o={})=>guy(x,y,s,t+i,{shirt:PPL[i%6][0],dark:PPL[i%6][1],long:i%2,...o});
+const stormb=(x,y,s,r)=>at0(x,y,s,()=>{path('M0 150 Q-14 0 6 -170',null,LN,34);path('M0 150 Q-14 0 6 -170',null,'#8a5a34',22);path('M-20 -190 L-130 -230 Q-160 -130 -120 -70 L-16 -110 L70 -100 L74 -196 Z','#aab6c8',LN,8);path('M-124 -214 Q-146 -130 -114 -84',null,'#eef6ff',8)},r);
+const S=[
+// 1 the snap
+t=>{const l=at(1,'สิ่งมี'),v=at(1,'หายวับ'),b=at(1,'แต่คน'),h=at(1,'ช่วย');const z=up1(t,l-.1,.25),z2=up1(t,b-.1,.4);
+ if(z<1){space(t);rays(520,800,t,'255,220,120',.10);const p=t<.16?1:1-eoo((t-.16)/.12);glow(520,800,520,'255,200,90',.5);gtl(540,1050,.92,t,6,Math.max(.001,p));for(let i=0;i<6;i++)shrinkRings(540,640,t,0);const u=cl((t-.2)/.9);if(u>0&&u<1)for(let i=0;i<3;i++)al(1-u,()=>{g.beginPath();g.arc(480,700,60+u*640+i*70,0,7);g.strokeStyle=GMC[i*2];g.lineWidth=16;g.stroke()})}
+ if(z>0&&z2<1)al(z,()=>{street(t);const k=cl((t-v+.35)/1.7);for(let i=0;i<6;i++){const X=100+i*172,Y=1215+(i%2)*26,f=()=>psn(i,X,Y,.92,t,{wide:t>v-.2,la:[-.3,-.2],ra:[-.3,-.2]});if(i%2)ash(X,Y,.92,k,t,f,300,560);else f()}});
+ if(z2>0)al(z2,()=>{sky(['#5a3a8a','#e08a6a','#ffe0a0']);rays(540,700,t,'255,240,190',.16);glow(540,760,560,'255,230,160',.7);TN(540,1235,1.12,t,{gl:6,sm:1,shut:t<h-.2});const u=since(t,h-.1);for(let i=0;i<5;i++)heart(150+i*195,560+Math.sin(t*2+i)*24-(i%2)*70,.42*u,'#ff6a8a')});
+ flash((t-.17)/.4,'255,250,225');if(t<l)V('ดีดนิ้ว!',200,'#ffdd57',392,490);L('หายไปครึ่งจักรวาล',since(t,l+.3)*off(t,b-.1),CR,92);L('เชื่อว่ากำลังช่วยทุกคน',since(t,h-.1),VIO,82)},
+// 2 who
+t=>{const n=at(2,'ธานอส'),k=at(2,'ตัวร้าย'),l=at(2,'แพ้'),q0=at(2,'เขาคิด'),c=at(2,'แล้วทำไม'),d=at(2,'คนละ'),w=at(2,'คลิปนี้'),x=at(2,'สปอยล์');const z=up1(t,k-.1,.3),z2=up1(t,q0-.1,.3),z3=up1(t,c-.1,.3),z4=up1(t,w-.1,.3);
+ if(z<1){space(t);sancs(540,560,1.1,t);rays(540,760,t,'176,92,255',.1);TN(540,mix(1330,1235,eoo(t/.6)),1.12,t,{helm:2,gl:6,ra:.14+.5*ss((t-n)/.5)})}
+ if(z>0&&z2<1)al(z,()=>{sky(['#0c0a18','#2a2238','#5a3a4a']);for(let i=0;i<4;i++)glow(140+i*270,1100,150,'255,110,60',.4);ground2(1150,'#33283a','#0c0812');const u=ss((t-l+.2)/.5);TN(540,1225,1.12,t,{helm:2,gl:6});for(let i=0;i<4;i++){const X=[110,300,785,965][i],Y=1262+(i%3?18:0);at0(X,Y,.8,()=>[()=>IRN(0,0,1,t,{open:1,sad:u>.3,ang:u<.3,noshadow:1}),()=>DS(0,0,1,t,{sad:1}),()=>BP(0,0,1,t+2),()=>TH(0,0,1,t,{sad:u>.3,ang:u<.3,noshadow:1})][i](),(i<2?-1:1)*(.10+.5*u))}for(let i=0;i<14;i++){const v=(t*.3+rnd(i))%1;circ(rnd(i+4)*1080,1250-v*900,5,`rgba(255,150,80,${1-v})`)}});
+ if(z2>0&&z3<1)al(z2,()=>{sky(['#1a1030','#3a2060','#6a3a8a']);TN(540,1500,1.9,t,{helm:0,look:Math.sin(t*3)});for(let i=0;i<4;i++)txt('?',[130,950,250,850][i],[580,560,430,410][i]+Math.sin(t*3+i)*14,170*since(t,q0+i*.18)+1,'#ffdd57')});
+ if(z3>0&&z4<1)al(z3,()=>{pan(-200,740,()=>{titanC(t,0);TN(270,1235,.88,t,{gl:3})});pan(540,800,()=>{comicB(t);TN(815,1235,.88,t,{helm:1,gl:3})});rr(532,-300,16,2800,0,'#fff');lab('ในหนัง',540,1,INK,'#fff',262,62);lab('ในคอมิก',540,since(t,at(2,'คอมิก')),CR,'#fff',800,62)});
+ if(z4>0)al(z4,()=>{space(t);warn(540,800,1.7,since(t,x-.5));TN(180,1240,.8,t,{});TN(900,1240,.8,t,{gl:6})});
+ if(t<k)V('ธานอส',220,'#c89aff',385,490);L('อเวนเจอร์สยังเคยแพ้',since(t,l-.1)*off(t,q0-.05),CR,86);L('เหตุผลคนละเรื่อง!',since(t,d)*off(t,w-.1),VIO,96);L('มีสปอยล์นะครับ',since(t,x),CR,104)},
+// 3 Titan
+t=>{const n=at(3,'ไททัน'),r=at(3,'รุ่งเรือง'),m=at(3,'คนเพิ่ม'),f=at(3,'อาหาร'),e=at(3,'ไม่พอ'),h=at(3,'หายนะ');const z=up1(t,m-.1,.35),z2=up1(t,f-.1,.3),z3=up1(t,h-.1,.3);
+ if(z<1){titanC(t,1);TTN(1,250,1225,.85,t,{smile:1});TTN(0,850,1225,.85,t+1,{smile:1});TN(540,1240,1.02,t,{plain:1,sm:1})}
+ if(z>0&&z2<1)al(z,()=>{titanC(t,1);for(let i=0;i<22;i++){const u=since(t,m+i*.075),row=2-(i/8|0);if(u>0)at0(70+(i%8)*138+(row%2)*50,1130+(2-row)*62,u*.72,()=>TTN(i,0,0,1,t+i,{sad:t>m+1.2&&i%3==0}))}});
+ if(z2>0&&z3<1)al(z2,()=>{sky(['#3a2a5a','#8a5a6a','#e0a080']);const k=mix(1,.08,ss((t-f)/(e-f+.3)));bowl(490,830,1.6,k);meter(490,1070,620,k,k>.5?'#6ac07a':k>.25?'#ffb04a':'#e0384a');for(const q of[0,1])TTN(q+1,130+q*800,1240,.72,t,{sad:1})});
+ if(z3>0)al(z3,()=>{titanC(t,0);crack(540,900,620,ss((t-h)/.8),3);TN(540,1240,1.05,t,{plain:1,sad:1});for(let i=0;i<5;i++){const v=(t*.5+i*.2)%1;poly([[80+i*230,300+v*820],[130+i*230,280+v*820],[120+i*230,346+v*820]],'#54302a')}});
+ L('ดาวไททัน',since(t,n)*off(t,r-.05),TEA,124);L('เคยรุ่งเรืองสุด ๆ',since(t,r)*off(t,m-.05),ORA,100);L('คนเพิ่มขึ้นเรื่อย ๆ',since(t,m)*off(t,f-.05),SEA,96);L('ทรัพยากรไม่พอ',since(t,e-.1)*off(t,h-.05),CR,104);L('หายนะใกล้เข้ามา!',since(t,h),INK,98,'#ff9a7a')},
+// 4 the proposal
+t=>{const p=at(4,'ทางออก'),s=at(4,'สุ่ม'),h=at(4,'ครึ่งดาว'),n=at(4,'ไม่เลือก'),b=at(4,'ทุกคน'),m=at(4,'เขาบ้า'),e=at(4,'แล้วสุดท้าย'),g0=at(4,'ล่ม');const z=up1(t,s-.1,.3),z2=up1(t,n-.1,.3),z3=up1(t,b-.1,.3),z4=up1(t,e-.1,.4);
+ const hall=()=>{sky(['#2a2a5a','#5a5a8a','#c8a890']);for(let i=0;i<6;i++)rr(i*210-20,250,70,950,10,i%2?'#6a6a9a':'#7a7aa8');ground2(1150,'#8a7a90','#3a3048')};
+ if(z<1){hall();glow(540,700,420,'255,230,180',.5);TN(540,1240,1.1,t,{plain:1,la:.14+.9*ss((t-p)/.4),ra:.14+.9*ss((t-p)/.4),yell:t>p-.2})}
+ if(z>0&&z2<1)al(z,()=>{sky(['#1a1030','#4a2a5a','#8a4a6a']);for(let i=0;i<10;i++){const X=130+(i%5)*205,Y=900+(i/5|0)*330,on=[1,0,0,1,1,0,1,0,0,1][i],k=on?since(t,h-.35+i*.06):0,fl0=t<h-.35&&(((t*14)|0)%10==i);if(fl0)glow(X,Y-170,170,'255,220,120',.9);al(on&&k>.5?.35:1,()=>TTN(i,X,Y,.66,t+i,{wide:t>s+.4}));if(on)cross(X,Y-170,62,k)}});
+ if(z2>0&&z3<1)al(z2,()=>{hall();TTN(0,300,1235,1.05,t,{hat:()=>path('M-60 -70 L-70 -140 L-32 -108 L0 -156 L32 -108 L70 -140 L60 -70 Z',GDK,LN,6)});for(let i=0;i<4;i++)coin(130+i*24,1236-i*20,26);TTN(3,770,1235,1.05,t,{c:'#7a6a58',d:'#4a4038',sad:1});const u=(t*1.6)%2<1?0:1;path(`M${u?770:300} 560 v90 m-34 -36 l34 40 l34 -40`,null,'#ff5a4a',22)});
+ if(z3>0&&z4<1)al(z3,()=>{hall();TN(540,1230,.95,t,{plain:1,sad:1,la:.05,ra:.05});for(let i=0;i<4;i++){const X=[110,290,800,970][i];TTN(i,X,1260,.9,t,{ang:1,wide:1,la:i<2?[-.3,-.2]:[-1.5,-.4],ra:i<2?[-1.5,-.4]:[-.3,-.2]})}for(let i=0;i<2;i++)bubble(230+i*560,600-i*50,270,150,since(t,m-.15+i*.25),()=>txt('บ้า!',0,36,100,CR),i?60:-60)});
+ if(z4>0)al(z4,()=>{titanC(t,0);const u=ss((t-g0)/1);smoke(300,1100,t,'70,40,30',.6);smoke(800,1100,t+2,'70,40,30',.6);TN(540,1240,.86,t,{plain:1,sad:1});for(let i=0;i<20;i++){const v=(t*.18+rnd(i))%1;circ(rnd(i+3)*1080,300+v*900,4+rnd(i)*5,'rgba(255,190,140,.5)')}});
+ L('ทางออกสุดโหด',since(t,p)*off(t,s-.05),CR,108);L('สุ่มกำจัดคนครึ่งดาว',since(t,s)*off(t,n-.05),INK,90,'#ff9a7a');L('รวยหรือจนก็โดน',since(t,n+.3)*off(t,b-.05),ORA,98);L('ไททันล่มสลาย',since(t,g0-.1),CR,110)},
+// 5 planet by planet, Gamora
+t=>{const r=at(5,'คิดถูก'),a=at(5,'เลยยก'),h=at(5,'แล้วฆ่า'),d=at(5,'ที่ดาว'),n=at(5,'กาโมร่า'),c=at(5,'เลี้ยง');const z=up1(t,a-.1,.3),z2=up1(t,h-.1,.3),z3=up1(t,d-.1,.35),z4=up1(t,at(5,'แล้วรับ')-.1,.35);
+ const camp=()=>{sky(['#3a5a6a','#c89a6a','#ffd8a0']);for(let i=0;i<5;i++)at0(100+i*230,1150,1,()=>{path('M-90 0 V-190 L0 -290 L90 -190 V0 Z',i%2?'#8a6a5a':'#7a5a50',LN,6);rr(-24,-110,48,110,8,'#3a2a28')});for(let i=0;i<3;i++)smoke(200+i*330,900,t+i,'60,40,40',.45);ground2(1140,'#a07a58','#4a3024')};
+ if(z<1){titanC(t,0);veil1(.25);TN(540,1240,mix(1.0,1.18,ss(t/2.5)),t,{});glow(540,640,300,'176,92,255',.4*since(t,r))}
+ if(z>0&&z2<1)al(z,()=>{space(t);const P=[[190,620,'#5aa0c8','#8ad0e8'],[500,880,'#6ac07a','#a8e0a0'],[860,620,'#e0a050','#ffd090']];P.forEach((p,i)=>planet(p[0],p[1],120,p[2],p[3],ss((t-a-.45-i*.5)/.4)));const u=cl((t-a)/1.7)*2,i=Math.min(1,u|0),f=ss(u-i);sancs(mix(P[i][0],P[i+1][0],f),mix(P[i][1],P[i+1][1],f)-170-Math.sin(f*3.14)*90,.62,t)});
+ if(z2>0&&z3<1)al(z2,()=>{pan(-200,740,()=>{sky(['#3a5a6a','#c8b08a','#ffe8c0']);ground2(1140,'#a08a68','#4a3a2a');for(let i=0;i<3;i++)GMO(90+i*165,1240-(i%2)*40,.82,t+i,{hc:['#5a1f36','#2a3050','#3a2a1a'][i],c:['#c87a3a','#3a7a8a','#8a5a9a'][i],sad:1})});pan(540,800,()=>{sky(['#1a0a14','#5a1a24','#a83a30']);ground2(1140,'#5a2a24','#1a0a0c');for(let i=0;i<3;i++){const k=cl((t-h-.2-i*.15)/1.3);ash(630+i*165,1240-(i%2)*40,.82,k,t,()=>GMO(630+i*165,1240-(i%2)*40,.82,t+i,{wide:1,c:'#7a4a3a',hc:'#3a1a2a'}),300,560)}});rr(532,-300,16,2800,0,'#fff')});
+ if(z3>0&&z4<1)al(z3,()=>{camp();TN(700,1240,1.12,t,{ang:0});GK(mix(120,330,ss((t-d)/1.2)),1240,1.12,t,{wide:t<n})});
+ if(z4>0)al(z4,()=>{sky(['#4a3a7a','#c87a8a','#ffd8a8']);glow(540,760,480,'255,220,160',.6);ground2(1150,'#9a7a6a','#4a3030');TN(660,1240,1.12,t,{sm:1,la:.75});GK(330,1240,1.12,t,{smile:1,ra:[-1.0,-.6]});heart(400,620+Math.sin(t*3)*10,.7*since(t,c),'#ff6a8a')});
+ L('เชื่อว่าตัวเองคิดถูก',since(t,r)*off(t,a-.05),VIO,90);L('บุกไปทีละดาว',since(t,a+.2)*off(t,h-.05),SEA,110);L('ฆ่าทิ้งครึ่งหนึ่ง',since(t,h+.1)*off(t,d-.05),CR,108);L('กาโมร่า',since(t,n)*off(t,at(5,'แล้วรับ')-.05),GRN,136);L('รับมาเป็นลูก',since(t,c),MAG,116)},
+// 6 six stones
+t=>{const s=at(6,'ช้า'),f=at(6,'เขาจึง'),q0=at(6,'มณี'),w=['พลัง','มิติ','ความจริง','วิญญาณ','เวลา','จิตใจ'].map(x=>at(6,x)),e=at(6,'ใครมี'),u0=at(6,'จะสั่ง');const z=up1(t,f-.1,.3),z2=up1(t,w[0]-.15,.25),z3=up1(t,e-.1,.35);
+ if(z<1){space(t);uni(540,820,420,t,1);for(let i=0;i<14;i++)planet(110+rnd(i)*860,520+rnd(i+6)*640,24+rnd(i+2)*22,['#5aa0c8','#6ac07a','#e0a050','#c87ab0'][i%4],'rgba(255,255,255,.4)',i<2?1:0);sancs(110+t*60,480+t*30,.4,t)}
+ if(z>0&&z2<1)al(z,()=>{space(t);TN(540,1240,1.0,t,{gl:0});for(let i=0;i<6;i++){const A=-1.57+i*1.047+t*.5,k=since(t,q0-.1+i*.08);gemG(i,540+Math.cos(A)*380,820+Math.sin(A)*300,58*k+.01,t,k)}});
+ if(z2>0&&z3<1)al(z2,()=>{let j=0;for(let i=0;i<6;i++)if(t>=w[i]-.12)j=i;const c=GMR[j].split(',').map(v=>v*.32|0).join(',');g.fillStyle=`rgb(${c})`;g.fillRect(-300,-300,1800,2800);rays(540,760,t*2,GMR[j],.2);for(let i=0;i<30;i++){const v=(t*.6+rnd(i))%1,A=i*2.4;circ(540+Math.cos(A)*v*800,760+Math.sin(A)*v*900,5+v*8,`rgba(${GMR[j]},${1-v})`)}const k=since(t,w[j]-.12);gemG(j,540,760,220*(.6+.4*k),t,1.1);for(let i=0;i<6;i++)if(i<=j)gemG(i,130+i*140,1120,i==j?54:42,t,.7);else circ(130+i*140,1120,20,'rgba(255,255,255,.25)');if(z3<=0)lab('มณี'+GMN[j],300,k,INK,GMC[j],490,130)});
+ if(z3>0)al(z3,()=>{space(t);const u=ss((t-u0+.2)/.9);uni(540,820,mix(200,430,u),t,2);TN(540,1240,.95,t,{gl:6,sm:1,noshadow:1,la:.9,ra:.9});for(let i=0;i<6;i++){const A=i*1.047-t*.8;gemG(i,540+Math.cos(A)*430,800+Math.sin(A)*300,52,t)}});
+ flash((t-w[0]+.05)/.25,GMR[0]);for(let i=1;i<6;i++)flash((t-w[i]+.1)/.22,GMR[i]);
+ L('ช้าเกินไป!',since(t,s)*off(t,f-.05),CR,124);L('มณีอินฟินิตี้ 6 เม็ด',since(t,q0)*off(t,w[0]-.15),VIO,92);L('สั่งได้ทั้งจักรวาล',since(t,u0),ORA,96)},
+// 7 the gauntlet
+t=>{const p=at(7,'พลัง'),c=at(7,'จนคน'),h=at(7,'ไม่ไหว'),d=at(7,'เขาจึง'),k=at(7,'คนแคระ'),m=at(7,'หลอม'),g0=at(7,'ถุงมือ'),x=at(7,'แล้วฆ่า'),o=at(7,'เหลือ');const z=up1(t,c-.1,.3),z2=up1(t,d-.1,.3),z3=up1(t,m-.1,.35),z4=up1(t,x-.1,.35);
+ if(z<1){space(t);rays(540,800,t*2,'176,92,255',.2);gemG(0,540,800,190*since(t,.05)+1,t,1.3);for(let i=0;i<4;i++)bolt(540,800,540+Math.cos(i*1.57+t)*460,800+Math.sin(i*1.57+t)*420,t+i,'#d8a8ff')}
+ if(z>0&&z2<1)al(z,()=>{sky(['#1a0a2a','#5a2a7a','#a86ad0']);const u=ss((t-h+.1)/.6);psn(1,540,1230,1.15,t,{wide:1,ra:[-1.5,-.8],la:[-.6,-.4]});gemG(0,800,790,60,t,1+u);boom(800,790,520,cl((t-h)*.9));for(let i=0;i<4;i++)bolt(800,790,540+(i-1.5)*60,900+i*60,t+i,'#d8a8ff')});
+ if(z2>0&&z3<1)al(z2,()=>{nidav(t);EIT(300,1240,1.12,t,{ang:t>k,ra:[-1.3,-.9],rh:hamm});TN(790,1240,1.05,t,{la:.7,gl:undefined})});
+ if(z3>0&&z4<1)al(z3,()=>{nidav(t);const u=eoo((t-m)/1.4);rr(180,1130,720,140,30,LN);rr(196,1144,688,110,24,'#ff9a2e');glow(540,1150,420,'255,150,50',.9);g.save();g.beginPath();g.rect(-200,-200,1500,1350);g.clip();gtl(540,mix(1560,880,u),1.05,t,0);g.restore();for(let i=0;i<18;i++){const v=(t*.9+rnd(i))%1;circ(300+rnd(i+2)*480,1150-v*600,7*(1-v)+2,'#ffe08a')}});
+ if(z4>0)al(z4,()=>{nidav(t,1);for(let i=0;i<4;i++)at0(110+i*60+(i>1?560:0),1236,.8,hamm,1.4+i*.2);if(t<o)TN(mix(620,1400,ss((t-x-.5)/1.2)),1240,1.05,t,{gl:0});EIT(500,1240,1.12*mix(.94,1,since(t,o)),t,{sad:1,tear:t>o});veil1(.2)});
+ L('พลังมหาศาล',since(t,p)*off(t,c-.05),VIO,120);L('คนธรรมดาถือไม่ไหว',since(t,h-.3)*off(t,d-.05),CR,88);L('คนแคระช่างหลอม',since(t,k)*off(t,m-.05),ORA,96);L('ถุงมืออินฟินิตี้',since(t,g0)*off(t,x-.05),'#8a5f14',106);L('เหลือแค่คนเดียว',since(t,o),INK,102,'#ff9a7a')},
+// 8 the first stones
+t=>{const p=at(8,'มณีพลัง'),s=at(8,'แล้วแย่ง'),m=at(8,'มิติ'),r=at(8,'ความจริง'),c=at(8,'นักสะสม'),f=at(8,'แต่เม็ด'),v=at(8,'วิญญาณ'),e=at(8,'แพง');const z=up1(t,s-.1,.3),z2=up1(t,at(8,'กับ')-.1,.3),z3=up1(t,f-.1,.35);
+ if(z<1){space(t);planet(860,560,150,'#7ab0c8','#c8e8f0',ss((t-.4)/.8));gtl(400,930,1.0,t,since(t,p));}
+ if(z>0&&z2<1)al(z,()=>{sky(['#0c0a18','#2a2238','#5a3a4a']);ground2(1150,'#33283a','#0c0812');const u=ss((t-m)/.8);LK(260,1240,1.0,t,{king:1,sad:1,ra:[-1.2,-.9]});TN(780,1240,1.12,t,{gl:1+u,la:.8});const X=mix(410,560,u),Y=mix(830,930,u);if(u<.5)cube(X,Y,.62,t);gemG(1,X,Y,46*u+.01,t,u)});
+ if(z2>0&&z3<1)al(z2,()=>{sky(['#1a1028','#5a2a3a','#c86a4a']);for(let i=0;i<8;i++){const X=60+(i%4)*320,Y=520+(i/4|0)*300;rr(X-90,Y,180,220,16,LN);rr(X-80,Y+10,160,200,12,['#3a6a7a','#6a4a8a','#7a6a3a','#3a7a5a'][i%4]);circ(X,Y+120,34,'rgba(255,255,255,.35)')}ground2(1160,'#4a3038','#180c12');COLT(270,1240,1.05,t,{wide:t>c,la:[-.8,-.5]});TN(790,1240,1.1,t,{gl:2+ss((t-r)/.5),la:.8});const u=since(t,r-.1);for(let i=0;i<3;i++)path(`M360 ${880+i*40} Q500 ${780+i*60+Math.sin(t*4+i)*40} 620 ${900}`,null,'rgba(255,60,80,.7)',12);gemG(2,520,860,60*u+.01,t,u)});
+ if(z3>0)al(z3,()=>{vorm(t);const u=since(t,v-.1);rays(540,650,t,'255,154,46',.12*u);gemG(3,540,650,mix(50,125,u),t,1.2);TN(540,1240,.62,t,{gl:3});if(t>e-.1){const k=since(t,e-.1);at0(850,900,k,()=>{path('M-120 -60 H70 L130 0 L70 60 H-120 Z','#ffdd57',LN,8);circ(80,0,12,LN);txt('แพง!',-26,22,70,CR)},-.18)}});
+ L('มณีพลัง',since(t,p)*off(t,s-.05),VIO,136);L('มณีมิติ',since(t,m)*off(t,at(8,'กับ')-.05),SEA,136);L('มณีความจริง',since(t,r)*off(t,f-.05),CR,122);L('มณีวิญญาณ',since(t,v),ORA,130)},

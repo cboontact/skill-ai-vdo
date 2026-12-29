@@ -71,6 +71,8 @@ The first version of the example clip was rejected as unnatural, with wrong read
 
 ## Music: a different score for each clip
 
+**Background at one steady level.** The user, 29 Dec 2026, after clip 15: "ปรับเสียงพื้นหลังให้สม่ำเสมอ ตอนนี้ เวลาไม่พูดเสียงมันดังขึ้นมา". `audio.py` used to raise the music about 11 dB in every pause; now it stays at one level and evens out loud and quiet sections. It prints `STEADY BED?`: that line must say ok (within 2 dB) before delivery. Never bring back ducking that lets the music swell between sentences. The user heard this level in the Talokan clip (16) and chose it for all later clips ("กำลังดี", 29 Dec 2026): voice about 18 dB over the music in the speech band. Keep `M*db(-8.5)` and do not ask about it again.
+
 On 28 Dec 2026, after 12 clips with the same music, the user said "รู้สึกซ้ำเยอะละ". Look at what the last clips used and take another style; do not go back to `music`.
 
 - Set `"score": {"style": ...}` in `project.json`. The styles are in `scripts/score.py`: `organ` (growing pipe organ waltz), `synth` (driving 80s synth with drums), `piano` (felt piano and slow strings), `cosmic` (mysterious deep space, no beat; the user chose it for the black hole clip, 07). Used so far: `cosmic` (07). The thai-story-2d-video skill has more styles in its own `score.py`, in another format.

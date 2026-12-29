@@ -147,7 +147,16 @@ def chainx(t,g=.25):
     for k in range(9): f=rng.uniform(1700,4200); n,tt=_n(.16); add(sfx,(np.sin(2*np.pi*f*tt)+.7*np.sin(2*np.pi*f*1.47*tt))*np.exp(-tt/.025),t+k*.055+rng.uniform(0,.02),g*rng.uniform(.4,1),rng.uniform(-.6,.6))
 def steps(t0,k=4,dt=.28,g=.4):
     for i in range(int(k)): n,tt=_n(.2); add(sfx,(np.sin(2*np.pi*70*tt)+.4*filt(rng.normal(size=n),700,'low'))*np.exp(-tt/.04),t0+i*dt,g,.3*(-1)**i)
-FX=dict(shimmer=shimmer,zap=zap,spell=spell,gong=gong,tick=tick,rew=rew,growl=growl,moan=moan,glass=glass,bite=bite,popp=popp,pen=pen,page=page,choir=choir,boomx=boomx,portal=portal,warp=warp,beamx=beamx,stamp=stamp,buzz=buzz,chainx=chainx,steps=steps,bass=bass,whoosh=whoosh,drop=drop,heart=heart,bubbles=bubbles,ping=ping,bed=bed,riser=riser,birds=birds)
+def splash(t,g=.4,big=0):  # something falls into water: slap, spray, bubbles coming up
+    n,tt=_n(1.1+.8*big); x=filt(rng.normal(size=(n,2)),[350,4200-1400*big],'band'); x/=np.abs(x).max(); add(sfx,x*((np.minimum(1,tt/.006)*np.exp(-tt/(.16+.22*big))))[:,None]+(.7*np.sin(2*np.pi*(62*tt+1.5*(1-np.exp(-30*tt))))*np.exp(-tt/.14))[:,None],t,g); bubbles(t+.2,t+.9+.6*big,9,g*.18)
+def surge(t,d=1.8,g=.35):  # a wall of water: swells, breaks, runs out
+    n,tt=_n(d+.9); u=np.minimum(1,tt/d); e=u**2*np.minimum(1,(d+.9-tt)/.9)**1.5; x=filt(rng.normal(size=(n,2)),[70,900],'band'); y=filt(rng.normal(size=(n,2)),[900,5200],'band'); x/=np.abs(x).max(); y/=np.abs(y).max(); add(sfx,(x+.35*y*u[:,None])*e[:,None],t,g)
+def callw(t,d=1.9,g=.14,f=170):  # whale
+    n,tt=_n(d); w=2*np.pi*np.cumsum(f*(1+.9*np.sin(np.pi*tt/d)**2+.01*np.sin(2*np.pi*6*tt)))/SR; add(sfx,_st((np.sin(w)+.35*np.sin(2*w)+.12*np.sin(3*w))*np.sin(np.pi*tt/d)**.7,.02),t,g)
+FX=dict(splash=splash,surge=surge,callw=callw,shimmer=shimmer,zap=zap,spell=spell,gong=gong,tick=tick,rew=rew,growl=growl,moan=moan,glass=glass,bite=bite,popp=popp,pen=pen,page=page,choir=choir,boomx=boomx,portal=portal,warp=warp,beamx=beamx,stamp=stamp,buzz=buzz,chainx=chainx,steps=steps,bass=bass,whoosh=whoosh,drop=drop,heart=heart,bubbles=bubbles,ping=ping,bed=bed,riser=riser,birds=birds)
+import os
+import glob
+for _f in sorted(glob.glob('fx_*.py')): exec(compile(open(_f,encoding='utf-8').read(),_f,'exec'))
 _st_=json.load(open('script.json',encoding='utf-8')).get('score')
 if _st_: exec(compile(open('score.py',encoding='utf-8').read(),'score.py','exec')); play(_st_)
 else:
@@ -166,13 +175,16 @@ V=np.stack([vo,vo],1); V=V+.05*rev(np.stack([np.roll(vo,430),np.roll(vo,710)],1)
 db=lambda x:10**(x/20)
 def rms(x,m=None): return np.sqrt((x**2).mean() if m is None else (x[m]**2).mean())
 sp=act>.9; V*=db(-17)/rms(V,sp); M*=db(-24.5)/rms(M); drm*=.55; M=M+drm*.5; 
-mix_m=M*db(2.5*(1-act)-9.5*act)[:,None]; mix_s=S*PJ.get('sfx_gain',.62)*db(-5.5*act)[:,None]  # script.json sfx_gain: .62 as before, .8 for a clip that lives on its effects
+# one steady level from start to end: the music no longer swells in the pauses (it used to rise 12 dB) and quiet and loud sections are evened out
+_l=np.sqrt(np.maximum(1e-9,sosfiltfilt(butter(1,.25/(SR/2),output='sos'),(filt(M.mean(1),150,'high')**2)))); _l/=np.sqrt((_l[:int(D*SR)-SR]**2).mean()); M=M*np.clip(_l**-.85,db(-6),db(6))[:,None]; M*=db(-24.5)/rms(M)
+mix_m=M*db(-8.5); mix_s=S*PJ.get('sfx_gain',.62)*db(-5)  # script.json sfx_gain: .62 as before, .8 for a clip that lives on its effects
 # keep words clear however many effects there are: while a word is spoken, effects in the speech band (300-5000 Hz) stay 8 dB or more under the voice
 _b=lambda x: filt(x.mean(1),[300,5000],'band')
 _e=lambda x: np.sqrt(np.maximum(1e-12,sosfiltfilt(butter(1,8/(SR/2),output='sos'),x**2)))
 if PJ.get('sfx_gain'):
-    lim=np.minimum(1,db(-8)*rms(_b(V),sp)/_e(_b(mix_s))); lim=sosfiltfilt(butter(1,10/(SR/2),output='sos'),lim).clip(0,1); mix_s=mix_s*(1-act+act*lim)[:,None]
+    lim=np.minimum(1,db(-8)*rms(_b(V),sp)/_e(_b(mix_s))); lim=sosfiltfilt(butter(1,10/(SR/2),output='sos'),lim).clip(0,1); mix_s=mix_s*lim[:,None]
 v1,s1,m1=_b(V),_b(mix_s),_b(mix_m); print('speech band, while speaking: voice over effects %.1f dB, over music %.1f dB; effects level in gaps %.1f dB, voice %.1f dB'%(20*np.log10(rms(v1,sp)/rms(s1,sp)),20*np.log10(rms(v1,sp)/rms(m1,sp)),20*np.log10(rms(s1,act<.1)),20*np.log10(rms(v1,sp))))
+_g=(act<.1)&(T<D-1.5); _lv=lambda x,m: 20*np.log10(rms(_b(x),m)); _u=_lv(mix_m,_g)-_lv(mix_m,sp); _q=_lv(mix_m+mix_s,_g)-_lv(mix_m+mix_s,sp); print('STEADY BED? in the pauses music is %+.1f dB and music with effects %+.1f dB against while speaking (want within 2) %s'%(_u,_q,'ok' if abs(_u)<2 and abs(_q)<2.5 else 'NOT STEADY'))
 mix=V+mix_m+mix_s; fade=np.clip((D-T)/.7,0,1); mix*=fade[:,None]
 print('voice vs bed during speech dB',20*np.log10(rms(V,sp)/rms(mix_m+mix_s,sp)),'gaps bed',20*np.log10(rms(mix_m+mix_s,act<.1)))
 def save(n,x): 

@@ -1,9 +1,17 @@
-"""Six scores that do not resemble each other. audio.py runs this file when script.json has "score": "waltz" | "monk" | "raga" | "chase" | "tango" | "savanna".
+"""Fourteen scores that do not resemble each other. audio.py runs this file when script.json has "score": "waltz" | "monk" | "raga" | "chase" | "tango" | "savanna" | "abyss" | "quark" | "aksak" | "norse".
 One steady pulse runs from the first bar to the last; the mood of each section (mystery = calm, tense = dark, hopeful = warm) decides what is played on it.
 waltz: music box, electric piano, brushes, 3/4 in F      monk: lute, harpsichord, flute, low choir, frame drum, bells, 6/8 in E phrygian
 raga: sitar, tanpura drone, tabla, singing bowl, 4/4 in D  chase: biting low strings, timpani, brass, theremin, 7/8 in C minor
 tango: accordion, violin, piano, plucked bass, castanets, 3-3-2 beat in G minor / B flat
 savanna: kora, balafon, talking drum, djembe, shaker, bell, voices, 12/8 in A mixolydian / F# minor
+abyss: clay flute, harp, slit log drum, conch, whale song, slow 5/4 in B dorian
+quark: glass bells and soft synth plucks in groups of 3+3+3+3+4 with echoes, sub bass, small clicks, wide synth chords, 4/4 in B flat minor / D flat
+aksak: hammered dulcimer, clarinet, oud, goblet drum, ticking clock, low strings, 9/8 counted 2+2+2+3 in F sharp hijaz / B minor
+iron: solo cello, bowed saw, felt piano, tuba, struck iron rails, slow 5/4 as 3+2 in B minor / D (clip 23)
+khonsu: reed flute, qanun, double clarinet, snared frame drum, sistrum, backwards piano, slow 7/4 as 4+3 in G sharp hijaz / E (clip 22)
+helheim: glass harmonica, bass clarinet, far women's voices, ice bells, bowed double bass, ribs and heartbeat, 11/8 as 3+3+3+2 in F minor / A flat (clip 21)
+titan: bronze metallophone, solo cello, church organ, gong, anvil and stone knocks, slow 6/4 in E flat minor (clip 20)
+norse: folk fiddle with drone, jaw harp, kantele, horsehair lyre, humming men, war horn, stomps and claps, 10/8 counted 3+3+2+2 in C sharp dorian / E
 Only instruments made here from sums; no samples and no existing melody."""
 from scipy.signal import lfilter
 R2=np.random.default_rng(11); _C={}
@@ -214,8 +222,309 @@ def savanna(t,j,i,mo,last):
         [K(shk(),t+k*b,.075,.4) for k in range(0,12,1)]; [P(bala(c[q]+12),t+k*b,.1,.3) for k,q in((0,0),(1,2),(3,1),(6,2),(7,0),(9,1))]
         if j%2: [M_(brass(m,1.),t+6*b,.05,.1) for m in(c[0],c[1])]
         else: [M_(vox(m,.9),t,.06,-.1) for m in(c[0],c[0]+12)]
-BAR=dict(savanna=2.4,tango=2.0,waltz=1.8,monk=2.04,raga=2.56,chase=1.47)
-END=dict(savanna=((45,57,61,64,69),kora),tango=((43,55,58,62,67),pno),waltz=((41,57,60,65,77),box),monk=((40,52,56,59,64),lute),raga=((38,50,57,62,66),lambda m:sitar(m,2.,1)),chase=((36,48,60,63,67),stac))
+# ----
+# abyss: slow 5/4 under water; clay flute, harp, slit log drum, conch, whale song
+@cached
+def ocar(m,d): n,t=tt_(d); f=f0(m)*(1-.03*np.exp(-t/.03)+.005*np.minimum(1,t/.6)*np.sin(2*np.pi*4.3*t)); w=2*np.pi*np.cumsum(f)/SR; return cut(norm(np.sin(w)+.07*np.sin(2*w)+.05*np.sin(3*w)+.5*filt(R2.normal(size=n),[f0(m)*.9,f0(m)*1.7],'band')*(.25+np.exp(-t/.05))),.06,.22)
+@cached
+def harp(m): x=norm(ks_(f0(m),2.6,.32,.9985)); n,t=tt_(2.6); return cut(norm(x+.35*np.sin(2*np.pi*f0(m)*t)*np.exp(-t/.9)),.003,.6)
+@cached
+def logd(m): n,t=tt_(.5); w=2*np.pi*f0(m)*t; return cut(norm(np.sin(w)*np.exp(-t/.11)+.4*np.sin(2.73*w)*np.exp(-t/.03)+.25*filt(R2.normal(size=n),[500,2600],'band')*np.exp(-t/.006)),.0008,.08)
+@cached
+def conch(m,d): n,t=tt_(d); f=f0(m)*(1-.06*np.exp(-t/.18)+.004*np.sin(2*np.pi*4*t)); w=2*np.pi*np.cumsum(f)/SR; b=np.minimum(1,t/.5); return cut(norm(sum(np.sin(h*w)*np.exp(-h*(1.05-.45*b)) for h in range(1,8))),.18,.6)
+@cached
+def whale(k):  # one long call, k picks the curve; ends on b or f sharp
+    c=[((0,47),(.5,54),(1.3,59),(2.2,54)),((0,66),(.5,59),(1.4,61),(2.4,59)),((0,54),(.9,59),(1.5,66),(2.6,59))][k]; n,t=tt_(c[-1][0]+.5); w=2*np.pi*np.cumsum(f0(np.interp(t,[a for a,_ in c],[b for _,b in c])+.12*np.sin(2*np.pi*6*t)))/SR; return cut(norm(np.sin(w)+.3*np.sin(2*w)+.1*np.sin(3*w)),.25,.6)
+@cached
+def dropl(k): n,t=tt_(.2); return cut(norm(np.sin(2*np.pi*((520,700,930)[k]*t+(520,700,930)[k]*3*t*t))*np.exp(-t/.035)),.001,.04)
+def abyss(t,j,i,mo,last):
+    b=.62
+    if mo=='hopeful':
+        B,c=[(35,(54,59,62,66)),(40,(56,59,64,68)),(38,(54,57,62,66)),(33,(57,61,64,69))][j%4]
+        P(ub(B),t,.46); P(ub(B+7),t+3*b,.28); P(ub(B+12),t+4*b,.18)
+        [P(harp(c[q]+(12 if k>5 else 0)),t+k*b/2,.17 if k in(0,6) else .115,.4*np.sin(k*1.3)) for k,q in enumerate((0,1,2,3,2,1,0,2,3,1))]
+        mel=[((0,78,1.7),(3,76,.55),(4,74,.6)),((0,76,1.1),(2,80,.55),(3,78,1.2)),((0,74,1.7),(3,73,.55),(4,71,.6)),((0,73,1.1),(2,76,.55),(3,69,1.2))][j%4]
+        if j>=1: [P(ocar(m,d),t+k*b,.15,-.2) for k,m,d in mel]
+        [M_(bow(q,3.1,1200,0),t,.038) for q in c[:3]]; [K(logd(m),t+k*b,g,-.15) for k,m,g in((0,47,.24),(1.5,54,.13),(3,47,.2),(4,54,.14),(4.5,54,.08))]; [K(shk(),t+k*b/2,.032,.45) for k in range(10)]; K(djem(0),t,.24); K(djem(0),t+3*b,.16)
+    elif mo=='mystery':
+        B,c=[(35,(54,59,62)),(35,(54,57,61)),(31,(55,59,62)),(30,(54,57,61))][j%4]
+        P(ub(B if B>31 else B+12),t,.36); [M_(bow(q,3.1,800,0),t,.045) for q in c]; [P(harp(m),t+k*b,.14,.45*(1-2*(int(k)%2))) for k,m in((0,c[0]),(1,c[1]),(2,c[2]),(3.5,c[1]+12))]
+        if j%4==1: M_(whale((j//4)%3),t+.3,.055,.35*(-1)**(j//4))
+        if j%2==0: P(ocar(*[(74,2.2),(78,2.2),(71,2.2)][(j//2)%3]),t+2*b,.085,-.3)
+        P(dropl(j%3),t+4.4*b,.06,.5); K(logd(42),t,.12); K(logd(47),t+3*b,.08,.2)
+    else:
+        B,c=[(35,(54,59,62)),(36,(55,60,64)),(35,(54,59,62)),(33,(52,57,61))][j%4]
+        [P(ub(B+q),t+k*b,g) for k,q,g in((0,0,.5),(1.5,0,.34),(3,0,.44),(4,7,.28))]; [P(stac(B+12+(12 if k in(3,8) else 0)),t+k*b/2,.15 if k in(0,3,6) else .08,-.2) for k in range(10)]
+        [K(logd(m),t+k*b/2,g,.25) for k,m,g in((0,42,.3),(1,54,.1),(3,47,.22),(5,54,.12),(6,42,.28),(8,47,.2),(9,54,.13))]; K(timp(B+12),t,.36); K(timp(B+12),t+3*b,.24)
+        if j%2==0: M_(conch(c[0],1.7),t,.13,-.1); M_(conch(c[1],1.3),t+3*b,.1,.15)
+        [M_(bow(q,3.1,1500,1),t,.05) for q in c]
+@cached
+def glas(m): n,t=tt_(1.6); w=2*np.pi*f0(m)*t; return cut(norm(np.sin(w+2.1*np.exp(-t/.09)*np.sin(3.5*w))*np.exp(-t/.42)+.18*np.sin(2.0*w)*np.exp(-t/.2)),.002,.3)
+@cached
+def spl(m): n,t=tt_(.5); f=f0(m); return cut(norm(sum(np.sin(2*np.pi*f*c*h*t+h)*h**-1.0*np.exp(-t*(5+3.2*h)) for c in(.997,1.003) for h in range(1,14) if h*f<9000)),.003,.08)
+@cached
+def subb(m,d): n,t=tt_(d); w=2*np.pi*f0(m)*t; return cut(norm(np.sin(w)+.28*np.sin(2*w)+.1*np.sin(3*w))*np.minimum(1,.35+t/.22),.012,.09)
+@cached
+def spad(m,d):  # wide soft saws
+    n,t=tt_(d); u=np.minimum(1,t/.5)*np.minimum(1,(d-t)/.45); o=[sum(np.sin(2*np.pi*f0(m+c)*h*t+h*7*c+q)/h*np.exp(-h*.34) for c in(-.09,.03,.08) for h in range(1,9)) for q in(0,1.7)]; return np.stack([norm(x)*u for x in o],1)
+@cached
+def clik(k): n,t=tt_(.05); return cut(norm(np.sin(2*np.pi*(1900,2700,1300)[k]*t)*np.exp(-t/.006)+.5*filt(R2.normal(size=n),[2500,8000],'band')*np.exp(-t/.004)),.0005,.01)
+@cached
+def kik(): n,t=tt_(.32); f=48+95*np.exp(-t/.022); return cut(norm(np.sin(2*np.pi*np.cumsum(f)/SR)*np.exp(-t/.1)),.002,.05)
+@cached
+def lead(m,d): n,t=tt_(d); f=f0(m)*(1+.007*np.minimum(1,t/.4)*np.sin(2*np.pi*5.1*t)-.02*np.exp(-t/.04)); w=2*np.pi*np.cumsum(f)/SR; return cut(norm(np.sin(w)+.33*np.sin(3*w)+.12*np.sin(5*w)+.3*np.sin(2.004*w)),.05,.25)
+def quark(t,j,i,mo,last):
+    s=2.144/16; hit=(0,3,6,9,12)
+    def echo(x,k,g,p): [P(x,t+k*s+q*3*s,g*(.42**q),p*(-1)**q) for q in range(3)]
+    if mo=='hopeful':
+        B,c=[(42,(54,58,61,65)),(37,(53,56,61,65)),(44,(51,56,60,63)),(34,(53,58,61,65))][j%4]
+        [K(subb(B,d*s*.92),t+k*s,g) for k,d,g in((0,3,.3),(3,3,.2),(6,3,.24),(9,3,.18),(12,4,.26))]; [P(spl(c[(k*3+k//4)%4]+12),t+k*s,.13 if k in hit else .07,.45*np.sin(k*.9)) for k in range(16)]
+        mel=[((0,77,6),(6,73,3),(9,75,7)),((0,72,6),(6,73,3),(9,68,7)),((0,75,6),(6,72,3),(9,68,7)),((0,70,3),(3,73,3),(6,77,10))][j%4]
+        if j>=1: [P(lead(m,d*s),t+k*s,.075,-.15) for k,m,d in mel]
+        [echo(glas(c[q]+24),k,.055,.4) for k,q in((0,3),(7,1))]; [M_(spad(m,2.144),t,.03) for m in c]; K(kik(),t,.3); K(kik(),t+6*s,.2); K(kik(),t+12*s,.24); [K(clik(k%3),t+k*s,.035 if k%2 else .06,.35*(-1)**k) for k in range(16)]
+    elif mo=='mystery':
+        B,c=[(34,(53,58,61,60)),(42,(54,58,65,60)),(39,(51,54,58,65)),(42,(54,58,61,68))][j%4]
+        K(subb(B,1.9),t,.24); [M_(spad(m,2.144),t,.036) for m in c[:3]]; [echo(glas(m+12),k,g,p) for k,m,g,p in((0,c[0],.095,-.3),(3,c[1],.075,.2),(6,c[2],.085,.35),(9,c[3],.075,-.2),(12,c[1],.06,0))]
+        [K(clik((k+j)%3),t+k*s,.05,.5*np.sin(k+j)) for k in((2,5,11,14) if j%2 else (1,4,7,13))]; K(kik(),t,.16)
+    else:
+        B,c=[(34,(53,58,61)),(35,(54,59,63)),(34,(53,58,61)),(41,(53,57,63))][j%4]
+        [K(subb(B+(12 if k in(9,14) else 0),s*1.5),t+k*s,.3 if k in hit else .15) for k in(0,2,3,5,6,8,9,11,12,14)]; [P(spl(c[k%3]+(12 if k%4==3 else 0)),t+k*s,.15 if k in hit else .075,.4*(-1)**k) for k in range(16)]
+        [M_(spad(m,2.144),t,.036) for m in c]; [K(kik(),t+k*s,.34 if k==0 else .24) for k in(0,6,12)]; [K(clik(1),t+k*s,.06,.3) for k in hit]
+        if j%2==1: echo(glas(c[2]+24),6,.06,.5); echo(glas(c[1]+24),12,.05,-.5)
+@cached
+def sant(m):  # hammered dulcimer, pairs of strings a little apart
+    n,t=tt_(1.9); f=f0(m); return cut(norm(sum(np.sin(2*np.pi*f*c*h*(1+.0004*h*h)*t+h)*h**-.9*np.exp(-t*(1.5+1.1*h)) for c in(.9985,1.0017) for h in range(1,12) if h*f<9000)+.25*filt(R2.normal(size=n),[1800,6000],'band')*np.exp(-t/.005)),.001,.2)
+@cached
+def clar(m,d):
+    n,t=tt_(d); f=f0(m)*(1-.03*np.exp(-t/.05)+.006*np.minimum(1,t/.4)*np.sin(2*np.pi*5.3*t)); w=2*np.pi*np.cumsum(f)/SR; return cut(norm(np.sin(w)+.42*np.sin(3*w)+.2*np.sin(5*w)+.08*np.sin(2*w)+.07*np.sin(7*w)),.05,.13)
+@cached
+def darb(k):
+    if k==0: n,t=tt_(.5); f=88+55*np.exp(-t/.025); return cut(norm(np.sin(2*np.pi*np.cumsum(f)/SR)*np.exp(-t/.14)+.2*filt(R2.normal(size=n),900,'low')*np.exp(-t/.012)),.001)
+    n,t=tt_(.16); return cut(norm(filt(R2.normal(size=n),[1500,6500],'band')*np.exp(-t/(.018 if k==1 else .009))+.5*np.sin(2*np.pi*(410 if k==1 else 620)*t)*np.exp(-t/.03)),.0006,.03)
+@cached
+def ticw(k): n,t=tt_(.06); return cut(norm(np.sin(2*np.pi*(2350,1750)[k]*t)*np.exp(-t/.008)+.4*filt(R2.normal(size=n),[3000,8000],'band')*np.exp(-t/.003)),.0005,.01)
+def aksak(t,j,i,mo,last):
+    e=.24; hit=(0,2,4,6)
+    [K(ticw(k%2),t+q*e,.05,.4*(-1)**k) for k,q in enumerate(hit)]
+    if mo=='hopeful':
+        B,c=[(35,(59,62,66,71)),(43,(59,62,67,71)),(38,(57,62,66,69)),(42,(58,61,66,70))][j%4]
+        [P(ub(B+a),t+q*e,g) for q,a,g in((0,0,.42),(4,7,.26),(6,12,.24))]; [P(sant(c[(0,1,2,3,2,1,0,2,3)[q]]),t+q*e,.16 if q in hit else .085,.42*np.sin(q*1.2)) for q in range(9)]
+        mel=[((0,78,3.6),(4,76,1.8),(6,74,2.7)),((0,79,1.8),(2,78,1.8),(4,76,1.8),(6,74,2.7)),((0,73,1.8),(2,74,1.8),(4,76,1.8),(6,78,2.7)),((0,76,1.8),(2,74,1.8),(4,73,1.8),(6,70,2.7))][j%4]
+        if j>=1: [P(clar(m,d*e),t+q*e,.095,-.2) for q,m,d in mel]
+        [M_(bow(m,2.3,1300,0),t,.034) for m in c[:3]]; [K(darb(k),t+q*e,g,.2) for q,k,g in((0,0,.32),(2,1,.13),(4,0,.2),(6,1,.17),(7,2,.07),(8,1,.12))]
+    elif mo=='mystery':
+        B,c=[(42,(54,61,66)),(42,(55,59,66)),(35,(54,59,62)),(42,(54,58,61))][j%4]
+        P(ub(B),t,.34); [M_(bow(m,2.3,800,0),t,.044) for m in c]
+        [P(sant(m+12),t+q*e,g,p) for q,m,g,p in((0,c[2],.12,-.35),(4,c[1],.09,.3),(6,c[0]+(1 if j%2 else 0),.1,-.1))]
+        if j%2==0: [P(clar(m,d*e),t+q*e,.07,.2) for q,m,d in [((4,67,1.8),(6,66,2.7)),((4,70,1.8),(6,67,2.7)),((4,73,1.8),(6,70,2.7))][(j//2)%3]]
+        K(darb(0),t,.17); K(darb(2),t+6*e,.06,.3)
+    else:
+        B,c=[(42,(54,58,61)),(43,(55,59,62)),(42,(54,58,61)),(40,(55,59,64))][j%4]
+        [P(lute(B+a),t+q*e,g,-.15) for q,a,g in((0,0,.34),(1,0,.14),(2,12,.2),(3,0,.14),(4,0,.28),(5,1,.14),(6,4,.24),(7,1,.16),(8,0,.16))]; P(ub(B-12 if B>41 else B),t,.36)
+        [P(sant(c[q%3]+12),t+q*e,.13 if q in hit else .06,.4*(-1)**q) for q in range(9)]
+        [K(darb(k),t+q*e,g,.2) for q,k,g in((0,0,.4),(1,2,.09),(2,1,.2),(3,2,.09),(4,0,.3),(6,1,.24),(7,1,.14),(8,1,.18))]; K(timp(B),t,.24)
+        [M_(bow(m,2.3,1500,1),t,.044) for m in c]
+        if j%2==1: M_(brass(c[2],1.0),t+4*e,.06,.1)
+@cached
+def fid(m,d,sl=0):  # folk fiddle: rough bow, little vibrato, sympathetic strings that ring on
+    n,t=tt_(d+.5); f=f0(m)*2**(-sl/12*np.exp(-t/.05))*(1+.0035*np.minimum(1,np.maximum(0,t-.15)/.3)*np.sin(2*np.pi*5.6*t)); p=np.cumsum(f)/SR; e=np.minimum(1,t/.05)*np.minimum(1,np.maximum(0,d+.06-t)/.1)
+    s=(2*(p%1)-1)*(1+.18*filt(R2.normal(size=n),40,'low')*6)+.22*filt(R2.normal(size=n),[1500,5000],'band'); x=(filt(s,[380,640],'band')+.8*filt(s,[900,1500],'band')+.55*filt(s,[2300,3400],'band')+.35*filt(s,500,'low'))*e
+    r=sum(np.sin(2*np.pi*f0(k)*t+k)*np.exp(-t/.5) for k in(61,68,73,76)); return cut(norm(norm(x)+.05*r*np.minimum(1,t/.2)),.01,.2)
+@cached
+def jawh(k,d=.42):  # jaw harp: one low reed, the mouth moves the loud partial
+    n,t=tt_(d); u=t/d; F=(700,1100,1700,500)[k]+(900,-500,-900,1300)[k]*np.sin(np.pi*u/1.1); F0=69.3; x=sum(np.sin(2*np.pi*F0*h*t+.7*h)*(.12*np.exp(-h/9)+np.exp(-((F0*h-F)/170)**2)) for h in range(1,40)); return cut(norm(x*np.exp(-t/.2)+.15*R2.normal(size=n)*np.exp(-t/.004)),.002,.06)
+@cached
+def kant(m): x=norm(ks_(f0(m),2.4,1.,.9988)); n,t=tt_(2.4); return cut(norm(.6*filt(x,700,'high')+.45*np.sin(2*np.pi*f0(m)*t)*np.exp(-t/.8)+.2*np.sin(2*np.pi*f0(m)*2.003*t)*np.exp(-t/.4)),.001,.4)
+@cached
+def tagl(m,d):  # horsehair lyre, bowed: two rough strings a hair apart
+    n,t=tt_(d); s=sum(2*((f0(m+c)*t+.3*c)%1)-1 for c in(-.06,.05)); s=np.tanh(2.2*filt(s,[150,2100],'band'))+.25*filt(R2.normal(size=n),[600,2400],'band'); return cut(norm(s*(.75+.25*np.sin(2*np.pi*7*t))),.03,.07)
+@cached
+def humm(m,d):  # men humming, mouths closed
+    n,t=tt_(d+.6); o=[]
+    for c in(0,1): o.append(sum(np.sin(h*2*np.pi*np.cumsum(f0(m+q)*(1+.003*np.sin(2*np.pi*(4.2+.4*k)*t+k*2+c)))/SR+k*h)*(1,.55,.2,.1,.05)[h-1] for k,q in enumerate((-.12,-.03,.05,.13)) for h in range(1,6)))
+    x=np.stack(o,1); return norm(x)*(np.minimum(1,t/.35)*np.minimum(1,(d+.6-t)/.6))[:,None]
+@cached
+def lurh(m,d): n,t=tt_(d); f=f0(m)*2**(-2.2/12*np.exp(-t/.09)); w=2*np.pi*np.cumsum(f)/SR; b=np.minimum(1,t/.35)*(1-.4*t/d); return cut(norm(sum(np.sin(h*w+h)*np.exp(-h*(.95-.55*b)) for h in range(1,12))),.08,.3)
+@cached
+def stmp(k):  # 0 boots and the big drum, 1 hands, 2 rim
+    if k==1: n,t=tt_(.25); return cut(norm(sum(np.roll(filt(R2.normal(size=n),[800,3200],'band')*np.exp(-t/.014),int(q*SR)) for q in(0,.008,.017,.026))),.0005,.05)
+    if k==2: n,t=tt_(.12); return cut(norm(np.sin(2*np.pi*820*t)*np.exp(-t/.012)+.6*filt(R2.normal(size=n),[600,2600],'band')*np.exp(-t/.008)),.0005,.02)
+    n,t=tt_(1.1); f=52+34*np.exp(-t/.03); return cut(norm(np.sin(2*np.pi*np.cumsum(f)/SR)*np.exp(-t/.26)+.6*filt(R2.normal(size=n),[70,600],'band')*np.exp(-t/.04)),.001,.2)
+def norse(t,j,i,mo,last):  # 10/8 counted 3+3+2+2, C sharp dorian / E
+    e=.22; hit=(0,3,6,8)
+    if mo=='hopeful':
+        B,c=[(40,(56,59,64)),(35,(54,59,63)),(37,(56,61,64)),(33,(57,61,64))][j%4]
+        mel=[((0,71,2.8),(3,73,1),(4,71,1),(5,68,1),(6,66,1.9),(8,64,1.9)),((0,66,2.8),(3,68,1.4),(4.5,66,1.4),(6,63,1.9),(8,59,1.9)),((0,64,1.9),(2,66,.9),(3,68,2.8),(6,71,1.9),(8,73,1.9)),((0,73,1.9),(2,71,.9),(3,69,1.4),(4.5,68,1.4),(6,66,1.9),(8,68,1.9))][j%4]
+        [P(fid(m,d*e,1 if q==0 else 0),t+q*e,.15,-.15) for q,m,d in mel]; [P(fid(64 if B in(40,37,33) else 59,2.8*e if q<6 else 1.9*e),t+q*e,.045,-.3) for q in hit]
+        [P(kant(c[(0,1,2,1,2,0,1,2,0,2)[q]]+12),t+q*e,.13 if q in hit else .07,.45) for q in range(10)]
+        P(ub(B),t,.36); P(ub(B+7 if B<38 else B-5),t+6*e,.24); [M_(humm(m,2.1),t,.05) for m in c[:2]]
+        K(stmp(0),t,.3); K(stmp(0),t+6*e,.2); K(stmp(1),t+3*e,.13,.2); K(stmp(1),t+8*e,.13,-.2)
+    elif mo=='mystery':
+        B,c=[(37,(49,56)),(37,(49,56)),(35,(47,54)),(33,(45,52))][j%4]
+        [M_(humm(m,2.3),t,.075) for m in c]; [P(jawh((i+k)%4,.6),t+q*e,.10,.25) for k,q in enumerate((0,6) if j%2 else (0,))]
+        [P(kant(m),t+q*e,.13,p) for q,m,p in(((3,73,-.4),(5,75,.3),(6,80,.0)),((3,76,.4),(8,73,-.3)),((2,71,-.3),(3,78,.3)),((3,75,.3),(6,73,-.4),(8,68,0)))[j%4]]
+        if j%4 in(1,3): P(fid((68,64)[j%4//2],7*e),t+3*e,.06,-.4)
+        P(ub(B),t,.26); K(stmp(0),t,.13); K(stmp(2),t+6*e,.05,.4)
+    else:
+        B,c=[(37,(49,56)),(37,(49,56)),(40,(52,59)),(35,(47,54))][j%4]
+        R=[(0,0),(2,0),(3,3),(5,2),(6,0),(7,-2),(8,2),(9,3)]; [P(tagl(B+12+a,1.7*e if q in(0,3) else .85*e),t+q*e,.15 if q in hit else .09,-.25) for q,a in R]
+        [P(jawh((q+i)%4,.3),t+q*e,.10 if q in hit else .05,.35) for q in range(10)]
+        [K(stmp(0),t+q*e,g) for q,g in((0,.42),(3,.26),(6,.34),(8,.2))]; [K(stmp(1),t+q*e,g,.3*(-1)**q) for q,g in((4,.1),(8,.16),(9,.12))]; K(stmp(2),t+5*e,.08,.4)
+        [M_(humm(m,2.1),t,.05) for m in c]; P(ub(B),t,.32)
+        if j%4==1: M_(lurh(B+12,1.7),t+3*e,.10,.15)
+        if j%4==3: [P(fid(m,d*e),t+q*e,.09,.3) for q,m,d in((0,73,2.8),(3,71,1.4),(4.5,68,1.4),(6,66,1.9),(8,68,1.9))]
+@cached
+def gam(m): n,t=tt_(2.6); f=f0(m); return cut(norm(np.sin(2*np.pi*f*t)*np.exp(-t/.9)+.8*np.sin(2*np.pi*f*1.004*t)*np.exp(-t/.9)+.35*np.sin(2*np.pi*f*2.76*t)*np.exp(-t/.22)+.14*np.sin(2*np.pi*f*5.4*t)*np.exp(-t/.07)+.1*filt(R2.normal(size=n),[2000,8000],'band')*np.exp(-t/.006)),.001,.4)
+@cached
+def cel(m,d):  # one cello, close: warm body, vibrato that arrives late
+    n,t=tt_(d); f=f0(m)*(1+.0055*np.minimum(1,t/.7)*np.sin(2*np.pi*5.2*t)-.012*np.exp(-t/.05)); w=2*np.pi*np.cumsum(f)/SR; x=sum(np.sin(h*w+h*h)*h**-1.0*(1.7 if 180<h*f0(m)<420 else 1) for h in range(1,22) if h*f0(m)<5200); return cut(norm(filt(x+.12*filt(R2.normal(size=n),[600,2600],'band'),2400,'low'))*np.minimum(1,.3+t/.3),.05,.16)
+@cached
+def org(m,d):  # church organ: pipes at 8, 4, 2 2/3 and 2 feet, a puff of air first
+    n,t=tt_(d); f=f0(m); return cut(norm(sum(a*np.sin(2*np.pi*f*r*(1+c)*t+r) for r,a,c in((1,1,0),(1,.5,.0021),(2,.5,-.0008),(3,.26,.0005),(4,.22,0),(6,.07,.001)))+.35*filt(R2.normal(size=n),[f*2,min(9000,f*7)],'band')*np.exp(-t/.03)),.05,.22)
+@cached
+def gongx(m): n,t=tt_(4.5); f=f0(m); return cut(norm(sum(a*np.sin(2*np.pi*f*r*(1-.012*np.exp(-t/.5))*t+r)*np.exp(-t/q)*np.minimum(1,t/u) for r,a,q,u in((1,1,1.9,.004),(1.007,.6,1.9,.004),(1.52,.5,1.2,.02),(2.01,.55,1.4,.05),(2.74,.4,1.,.12),(3.9,.3,.8,.2),(5.3,.2,.6,.25)))),.003,.8)
+@cached
+def anvl(k): n,t=tt_(.6); f=(622.3,932.3)[k]; return cut(norm(sum(a*np.sin(2*np.pi*f*r*t)*np.exp(-t/q) for r,a,q in((1,1,.12),(2.41,.7,.09),(4.1,.35,.04)))+.5*filt(R2.normal(size=n),[1500,8000],'band')*np.exp(-t/.005)),.0008,.1)
+@cached
+def ston(k): n,t=tt_(.3); return cut(norm(np.sin(2*np.pi*(70*t+3.2*(1-np.exp(-t/.02))))*np.exp(-t/.09)+.5*filt(R2.normal(size=n),[150,1300],'band')*np.exp(-t/.02)) if k==0 else norm(filt(R2.normal(size=n),[700,2600],'band')*np.exp(-t/.012)+.5*np.sin(2*np.pi*430*t)*np.exp(-t/.015)),.001,.06)
+def titan(t,j,i,mo,last):  # slow 6/4 counted 4+2, E flat minor with a flat second; G flat major when hopeful
+    e=.5
+    if mo=='hopeful':
+        B,c=[(42,(54,58,61)),(39,(54,58,63)),(47,(54,59,63)),(37,(53,56,61))][j%4]
+        [P(cel(m,d*e),t+q*e,.17,-.12) for q,m,d in [((0,61,2),(2,66,1.5),(3.5,65,.5),(4,63,2)),((0,58,2.5),(2.5,61,.5),(3,63,1),(4,61,2)),((0,59,1.5),(1.5,63,1.5),(3,66,1),(4,68,2)),((0,65,2),(2,63,1),(3,61,1),(4,56,1.9))][j%4]]
+        [P(gam(c[k%3]+12+(12 if k==4 else 0)),t+k*e+(.25 if k==3 else 0),.10,(.4,-.4)[k%2]) for k in range(6)]; [M_(org(m,2.85),t,.032) for m in c]
+        P(ub(B),t,.33); P(ub(B+7 if B<42 else B-5),t+4*e,.22); K(ston(0),t,.2); K(ston(1),t+4*e,.07,.3)
+    elif mo=='mystery':
+        B,c=[(39,(51,58)),(40,(52,59)),(39,(51,58)),(47,(54,59))][j%4]
+        [M_(org(m,2.9),t,.042) for m in c]
+        [P(gam(m),t+q*e,.15,p) for q,m,p in(((1,75,-.4),(2.5,76,.3),(4,70,0)),((1.5,71,.4),(4,76,-.3)),((1,78,-.3),(3,75,.4),(4.5,70,-.1)),((2,70,.3),(3.5,68,-.4),(5,66,.1)))[j%4]]
+        if j%2: P(cel((63,59)[j%4//2],3.6*e),t+2*e,.10,-.2)
+        P(ub(B),t,.27)
+        if j%4==0: K(gongx(39),t,.12)
+        K(ston(0),t+4*e,.1)
+    else:
+        B,c=[(39,(51,58,63)),(40,(52,59,64)),(42,(54,58,66)),(38,(53,58,62))][j%4]
+        [M_(org(m,2.7),t,.055) for m in c]; [K(ston(0),t+q*e,g) for q,g in((0,.42),(1.5,.24),(2.5,.24),(4,.36),(5,.26))]; [K(ston(1),t+q*e,g,p) for q,g,p in((1,.1,.3),(3,.14,-.3),(4.5,.08,.4),(5.5,.1,-.4))]
+        [P(cel(B+12+a,.46*e if a else .9*e),t+q*e,.15,-.25) for q,a in((0,0),(1,0),(1.5,1),(2,3),(2.5,1),(3,0),(4,7),(4.5,6),(5,3),(5.5,1))]
+        K(anvl(0),t+3*e,.07,.45); K(anvl(1),t+5*e,.05,-.45); P(ub(B),t,.33); P(ub(B),t+4*e,.24)
+        if j%4==0: K(gongx(39),t,.13)
+        if j%2: [P(gam(c[2]+12+a),t+q*e,.10,.4) for q,a in((3,0),(3.5,1),(4,0))]
+@cached
+def glh(m,d):  # glass harmonica: wet finger on the rim, slow bloom, a slight beat
+    n,t=tt_(d); f=f0(m); return cut(norm((np.sin(2*np.pi*f*t)+.7*np.sin(2*np.pi*f*1.0035*t+1)+.16*np.sin(4*np.pi*f*t)+.07*np.sin(2*np.pi*f*3.01*t)+.05*filt(R2.normal(size=n),[f*.97,f*1.03],'band')*6)*np.minimum(1,t/(d*.35))**.8),.03,.35)
+@cached
+def bclar(m,d):  # bass clarinet: odd partials, breathy start
+    n,t=tt_(d); f=f0(m)*(1-.01*np.exp(-t/.04)+.003*np.minimum(1,t/.8)*np.sin(2*np.pi*4.6*t)); w=2*np.pi*np.cumsum(f)/SR; return cut(norm(sum(np.sin(h*w)*h**-1.15*(1 if h%2 else .18) for h in range(1,14) if h*f0(m)<4200)+.10*filt(R2.normal(size=n),[400,2200],'band')*np.exp(-t/.08))*np.minimum(1,.35+t/.16),.02,.09)
+@cached
+def fch(m,d):  # three women, far away, on "ah"
+    n,t=tt_(d); o=0
+    for k,(c,v) in enumerate(((0,5.1),(.09,5.6),(-.08,4.7))): w=2*np.pi*np.cumsum(f0(m+c)*(1+.006*np.minimum(1,t/.8)*np.sin(2*np.pi*v*t+k*2)))/SR; o=o+sum(np.sin(h*w+k)*h**-.9*(1+1.6*np.exp(-((h*f0(m)-900)/320)**2)+.9*np.exp(-((h*f0(m)-1250)/260)**2)) for h in range(1,12) if h*f0(m)<4500)
+    return cut(norm(filt(norm(o)+.03*R2.normal(size=n),3400,'low'))*np.minimum(1,t/.4),.05,.4)
+@cached
+def icet(m): n,t=tt_(1.8); f=f0(m); return cut(norm(np.sin(2*np.pi*f*t)*np.exp(-t/.5)+.35*np.sin(2*np.pi*f*4.02*t)*np.exp(-t/.13)+.2*np.sin(2*np.pi*f*10.1*t)*np.exp(-t/.03)*(f*10<15000)+.12*filt(R2.normal(size=n),[5000,11000],'band')*np.exp(-t/.004)),.0008,.3)
+@cached
+def dbas(m,d): n,t=tt_(d); f=f0(m); w=2*np.pi*f*t; return cut(norm(filt(sum(np.sin(h*w+h*.7)*h**-.85*(1+.12*np.sin(2*np.pi*(3+h*.3)*t)) for h in range(1,18))+.25*filt(R2.normal(size=n),[200,1400],'band'),1300,'low'))*np.minimum(1,.25+t/.25),.03,.14)
+@cached
+def ribc(k): n,t=tt_(.45); return cut(norm(np.sin(2*np.pi*(58*t+4*(1-np.exp(-t/.03))))*np.exp(-t/.14)+.25*filt(R2.normal(size=n),[100,700],'band')*np.exp(-t/.02)) if k==0 else norm(sum(np.sin(2*np.pi*f*t)*np.exp(-t/q) for f,q in((623,.02),(1127,.014),(1810,.008)))+.3*filt(R2.normal(size=n),[900,4000],'band')*np.exp(-t/.006)),.001,.05)
+def helheim(t,j,i,mo,last):  # 11/8 counted 3+3+3+2, G sharp minor with a low second; B major when hopeful
+    e=.24; hit=(0,3,6,9); glh,bclar,fch,icet,dbas,ub=[(lambda fn:(lambda m,*a:fn(m-3,*a)))(globals()[k]) for k in('glh','bclar','fch','icet','dbas','ub')]  # sounds a minor third lower than written: F minor / A flat
+    if mo=='hopeful':
+        B,c=[(35,(59,63,66)),(40,(59,64,68)),(44,(59,63,68)),(42,(58,61,66))][j%4]
+        [M_(fch(m,2.5),t,.04) for m in c]; [P(icet(c[(0,1,2,1,2,0,2,1,0,1,2)[q]]+12),t+q*e,.11 if q in hit else .06,(.45,-.45)[q%2]) for q in range(11)]
+        [P(bclar(m,d*e),t+q*e,.13,-.15) for q,m,d in [((0,66,2.8),(3,63,2.8),(6,59,2.8),(9,61,1.9)),((0,64,2.8),(3,63,1.4),(4.5,61,1.4),(6,59,4.8)),((0,63,2.8),(3,66,2.8),(6,68,2.8),(9,66,1.9)),((0,66,4),(4.5,64,1.4),(6,61,4.8))][j%4]]
+        P(ub(B),t,.32); P(ub(B+7 if B<42 else B-5),t+6*e,.22); K(ribc(0),t,.18)
+    elif mo=='mystery':
+        B,c=[(44,(56,63)),(44,(56,63)),(45,(57,64)),(40,(56,59))][j%4]
+        [M_(glh(m,2.55),t,.06) for m in c]
+        [P(icet(m),t+q*e,.12,p) for q,m,p in(((3,80,-.4),(5,83,.3),(9,75,0)),((2,81,.4),(6,80,-.3)),((3,76,-.3),(6,81,.4),(9,80,-.1)),((1,75,.3),(6,71,-.4)))[j%4]]
+        if j%2: M_(fch((75,71)[j%4//2],7*e),t+3*e,.045)
+        P(dbas(B-12 if B>43 else B,2.4),t,.13); K(ribc(0),t,.15); K(ribc(0),t+1.1*e,.09)
+    else:
+        B,c=[(44,(56,59,63)),(45,(57,61,64)),(40,(56,59,64)),(39,(55,58,63))][j%4]
+        [P(dbas(B-12+a if B>43 else B+a,.9*e),t+q*e,.2 if q in hit else .11,-.1) for q,a in((0,0),(1,0),(2,0),(3,7),(4,0),(5,0),(6,8),(7,7),(8,0),(9,3),(10,1))]
+        [P(bclar(B+12+a,d*e),t+q*e,.11,.25) for q,a,d in([(0,0,2.8),(3,3,1.4),(4.5,1,1.4),(6,7,2.8),(9,8,1.9)] if j%2 else [(6,12,1.4),(7.5,8,1.4),(9,7,1.9)])]
+        [K(ribc(0),t+q*e,g) for q,g in((0,.42),(3,.24),(6,.32),(9,.3))]; [K(ribc(1),t+q*e,g,p) for q,g,p in((2,.09,.4),(5,.1,-.4),(8,.09,.3),(10,.12,-.3))]
+        [M_(fch(m,2.5),t,.035) for m in c[1:]]; M_(glh(c[2]+12,2.4),t,.03); P(ub(B if B<44 else B-12),t,.3)
+@cached
+def ney(m,d,sl=0):  # end-blown reed flute: much breath, slides in from below, wide slow vibrato
+    n,t=tt_(d); f=f0(m)*2**(-sl/12*np.exp(-t/.07))*(1+.011*np.minimum(1,t/.7)*np.sin(2*np.pi*4.4*t)); w=2*np.pi*np.cumsum(f)/SR; b=filt(R2.normal(size=n),[f0(m)*.9,min(9000,f0(m)*4)],'band'); return cut(norm(np.sin(w)+.42*np.sin(2*w)+.2*np.sin(3*w)+.07*np.sin(4*w)+.33*norm(b)*(.6+.8*np.exp(-t/.09)))*np.minimum(1,.3+t/.18),.03,.12)
+@cached
+def qan(m):  # qanun: three gut strings together, plucked close to the bridge
+    return cut(norm(sum(ks_(f0(m)*c,1.5,.75,.9958) for c in(.9985,1,1.0014))+.25*filt(norm(ks_(f0(m),1.5,1.,.99)),2500,'high')),.001,.2)
+@cached
+def mijw(m,d):  # double clarinet: two buzzing pipes that disagree a little
+    n,t=tt_(d); o=0
+    for c in(-.07,.08): w=2*np.pi*f0(m+c)*t; o=o+sum(np.sin(h*w)*h**-.55*(1 if h%2 else .3) for h in range(1,16) if h*f0(m)<5200)
+    return cut(norm(filt(norm(o),[f0(m)*.8,2600],'band')),.03,.1)
+@cached
+def bend(k):  # bendir: deep skin with snares inside; 1 rim; 2 brush of the fingers
+    n,t=tt_(.6)
+    if k==0: return cut(norm(np.sin(2*np.pi*(82*t+5*(1-np.exp(-t/.03))))*np.exp(-t/.17)+.35*filt(R2.normal(size=n),[900,4200],'band')*np.exp(-t/.09)*(.6+.4*np.sin(2*np.pi*82*t))),.002,.1)
+    if k==1: return cut(norm(np.sin(2*np.pi*395*t)*np.exp(-t/.03)+.8*filt(R2.normal(size=n),[1500,6500],'band')*np.exp(-t/.02)),.001,.05)
+    return cut(norm(filt(R2.normal(size=n),[2600,8500],'band')*np.sin(np.pi*np.minimum(1,t/.16))**1.5),.002,.05)
+@cached
+def sist(): n,t=tt_(.35); return cut(norm(sum(np.sin(2*np.pi*f*t+f)*np.exp(-t/q) for f,q in((4150,.05),(5330,.06),(6710,.04),(7980,.03)))*(.5+.5*np.sign(np.sin(2*np.pi*26*t)))+.6*filt(R2.normal(size=n),[5000,12000],'band')*np.exp(-t/.05)),.001,.05)
+@cached
+def revp(m,d):  # the other one: a piano note played backwards
+    x=pno(m); k=int(d*SR); x=x[:k] if len(x)>=k else np.concatenate([x,np.zeros(k-len(x))]); return cut(norm(filt(x[::-1]*np.linspace(0,1,k)**1.2,3200,'low')),.02,.02)
+def khonsu(t,j,i,mo,last):  # slow 7/4 counted 4+3, G sharp with a raised third and a low second (hijaz); E major light when hopeful
+    e=.42; hit=(0,4)
+    if mo=='hopeful':
+        B,c=[(40,(56,59,64)),(37,(56,61,64)),(45,(57,61,64)),(47,(54,59,63))][j%4]
+        [P(ney(m,d*e,1),t+q*e,.13,-.12) for q,m,d in [((0,68,2.8),(3,71,1),(4,73,1.4),(5.5,71,1.4)),((0,68,1.8),(2,66,1.8),(4,64,2.8)),((0,69,2.8),(3,68,1),(4,66,1.4),(5.5,64,1.4)),((0,66,3.8),(4,63,1.4),(5.5,64,1.4))][j%4]]
+        [P(qan(c[(0,1,2,1,2,0,1,2,1,2,0,2,1,2)[q]]+12),t+q*e/2,.12 if q in(0,8) else .065,(.4,-.4)[q%2]) for q in range(14)]
+        P(ub(B),t,.32); P(ub(B+7 if B<42 else B-5),t+4*e,.24); K(bend(0),t,.2); K(bend(0),t+4*e,.13); K(bend(2),t+2*e,.06,.3); K(bend(2),t+6*e,.06,-.3); [M_(revp(m,1.2),t+7*e-1.2,.035) for m in c[:1]]
+    elif mo=='mystery':
+        B,c=[(44,(56,63)),(44,(56,63)),(45,(57,61)),(42,(54,61))][j%4]
+        [M_(revp(m,1.5),t+q*e-1.5+1.5*(q==0),.07) for q,m in((0,c[0]+12),(4,c[1]+12))]; M_(mijw(44,2.85),t,.018)
+        [P(ney(m,d*e,1.5 if d>1 else 0),t+q*e,.12,p) for q,m,d,p in(((1,68,2.6,-.3),(4,69,.9,-.3),(5,72,1.8,-.3)),((2,75,1.8,.3),(4,73,.9,.3),(5,72,1.8,.3)),((1,69,1.8,0),(3,72,2.8,0)),((2,73,.9,.2),(3,72,.9,.2),(4,69,.9,.2),(5,68,1.9,.2)))[j%4]]
+        P(ub(B-12 if B>43 else B),t,.27); K(bend(0),t,.15); K(sist(),t+4*e,.035,.4); K(bend(2),t+5.5*e,.04,-.4)
+        if j%2: [P(qan(m),t+q*e,.08,.35) for q,m in((3,80),(3.5,81),(4,84))]
+    else:
+        B,c=[(44,(56,60,63)),(45,(57,61,64)),(44,(56,60,63)),(42,(54,57,61))][j%4]
+        [P(mijw(B+12+a,d*e),t+q*e,.065,-.2) for q,a,d in((0,0,.9),(1,1,.45),(1.5,0,.45),(2,4,.9),(3,1,.9),(4,0,.9),(5,5,.45),(5.5,4,.45),(6,1,.9))]
+        [P(qan(c[k%3]+12+(12 if k%4==3 else 0)),t+k*e/2,.10 if k in(0,3,6,8,11) else .055,(.45,-.45)[k%2]) for k in range(14)]
+        [K(bend(0),t+q*e,g) for q,g in((0,.4),(1.5,.2),(2.5,.22),(4,.36),(5.5,.24))]; [K(bend(1),t+q*e,g,p) for q,g,p in((1,.12,.3),(3,.15,-.3),(3.5,.07,.4),(5,.13,-.3),(6,.12,.3),(6.5,.08,-.4))]; [K(sist(),t+q*e,.035,.45) for q in(1,3,5,6)]
+        P(ub(B-12 if B>43 else B),t,.32); P(ub(B-12 if B>43 else B),t+4*e,.24)
+        if j%4==3: P(ney(75,2.7*e,2),t+4*e,.09,.3)
+@cached
+def celo(m,d,sl=0):  # solo cello: rosin at the start, body resonances, vibrato that comes late
+    n,t=tt_(d); f=f0(m)*2**(-sl/12*np.exp(-t/.09))*(1+.0055*np.clip((t-.25)/.6,0,1)*np.sin(2*np.pi*5.3*t)); w=2*np.pi*np.cumsum(f)/SR; res=lambda q:1+1.1*np.exp(-((q-230)/90)**2)+.9*np.exp(-((q-480)/140)**2)+.7*np.exp(-((q-1100)/400)**2)
+    o=sum(np.sin(h*w+h*h*.4)*h**-1.02*res(h*f0(m)) for h in range(1,22) if h*f0(m)<6000); return cut(norm(norm(o)+.05*norm(filt(R2.normal(size=n),[900,5200],'band'))*(.5+2*np.exp(-t/.06)))*np.minimum(1,.25+t/.22),.03,.16)
+@cached
+def msaw(m,d,sl=2):  # bowed saw: almost a pure tone, wide slow shake, slides into the note
+    n,t=tt_(d); f=f0(m)*2**(-sl/12*np.exp(-t/.16))*(1+.012*np.clip(t/.5,0,1)*np.sin(2*np.pi*5.0*t)); w=2*np.pi*np.cumsum(f)/SR; return cut(norm(np.sin(w)+.10*np.sin(2*w)+.05*np.sin(3.01*w)+.02*filt(R2.normal(size=n),[2000,6000],'band'))*np.minimum(1,t/.3),.05,.4)
+@cached
+def feltp(m):  # upright piano with felt on the strings, the action can be heard
+    n,t=tt_(1.9); f=f0(m); return cut(norm(sum(h**-1.75*np.sin(2*np.pi*f*c*h*np.sqrt(1+.0005*h*h)*t+h)*np.exp(-t*(1.0+.8*h)) for h in range(1,8) for c in(.9994,1.0006) if h*f<7000)*np.minimum(1,t/.006)+.10*filt(R2.normal(size=n),[250,1400],'band')*np.exp(-t/.012)),.002,.25)
+@cached
+def tubl(m,d): n,t=tt_(d); f=f0(m)*(1-.012*np.exp(-t/.05)); w=2*np.pi*np.cumsum(f)/SR; b=np.minimum(1,t/.09)*(.75+.25*np.exp(-t/.4)); return cut(norm(sum(np.sin(h*w)*h**(-1.25-.5*(1-b))*b for h in range(1,12) if h*f0(m)<1800)),.02,.12)
+@cached
+def rail(k):  # iron: 0 a rail struck with a hammer, 1 a small bolt, 2 heavy door far away
+    n,t=tt_(1.5)
+    if k==0: return cut(norm(sum(a*np.sin(2*np.pi*f*t+f)*np.exp(-t/q) for f,a,q in((311,1,.16),(742,.8,.22),(1213,.6,.18),(1987,.45,.12),(3071,.3,.07)))+.5*filt(R2.normal(size=n),[700,6000],'band')*np.exp(-t/.008)),.001,.2)
+    if k==1: return cut(norm(sum(a*np.sin(2*np.pi*f*t)*np.exp(-t/q) for f,a,q in((2093,1,.05),(3480,.6,.03),(5210,.3,.02)))+.6*filt(R2.normal(size=n),[2500,9000],'band')*np.exp(-t/.004))[:int(.4*SR)],.001,.1)
+    return cut(norm(np.sin(2*np.pi*(52*t+3*(1-np.exp(-t/.05))))*np.exp(-t/.3)+.35*np.sin(2*np.pi*131*t)*np.exp(-t/.22)+.3*filt(R2.normal(size=n),[90,700],'band')*np.exp(-t/.06)),.002,.2)
+def iron(t,j,i,mo,last):  # slow 5/4 counted 3+2, B minor; G and D major when hopeful
+    e=.56; hit=(0,3)
+    if mo=='hopeful':
+        B,c=[(38,(57,62,66)),(43,(59,62,67)),(35,(59,62,66)),(45,(57,61,64))][j%4]
+        [P(feltp(c[k]+o),t+q*e/2,g,p) for q,k,o,g,p in((0,0,0,.2,-.3),(1,1,0,.12,.1),(2,2,0,.14,.3),(3,1,12,.12,.35),(4,2,0,.10,.2),(6,0,12,.17,-.2),(7,2,0,.11,.2),(8,1,12,.12,.3),(9,2,0,.09,0))]
+        [M_(celo(m,d*e),t+q*e,.075,-.2) for q,m,d in [((0,66,2.9),(3,69,1.9)),((0,67,1.9),(2,66,1),(3,62,1.9)),((0,66,2.9),(3,64,1),(4,62,1)),((0,64,3.9),(4,61,1))][j%4]]
+        P(ub(B),t,.2); P(ub(B+7 if B<42 else B-5),t+3*e,.15); K(rail(2),t,.08)
+    elif mo=='mystery':
+        B,c=[(35,(54,59)),(35,(54,59)),(43,(55,59)),(42,(54,58))][j%4]
+        M_(celo(B+12 if B<40 else B,4.9*e),t,.075,.2); [P(feltp(m),t+q*e,g,p) for q,m,g,p in((0,c[0],.17,-.3),(1.5,c[1],.11,.2),(3,c[1]+7 if j%4<3 else 73,.13,.35))]
+        if j%2: M_(msaw((78,74,79,73)[j%4],3.6*e),t+1*e,.035,-.35)
+        P(tubl(B-0 if B<40 else B-12,2.2*e),t,.08); K(rail(2),t,.12); K(rail(1),t+4*e,.035,.45)
+    else:
+        B,c=[(35,(59,62,66)),(38,(57,62,66)),(43,(59,62,67)),(42,(58,61,64))][j%4]
+        [M_(celo(B+12+(a if k%2 else 0),.46*e),t+k*e/2,.10 if k in(0,3,6,8) else .06,(-.25,.1)[k%2]) for k,a in enumerate((0,12,0,7,0,12,0,7,3 if j%4!=1 else 4,2))]
+        [K(rail(0),t+q*e,g,p) for q,g,p in((0,.10,.3),(3,.075,-.3))]; [K(rail(2),t+q*e,g) for q,g in((0,.26),(1.5,.12),(3,.21),(4.5,.1))]; [K(rail(1),t+q*e,.045,(.45,-.45)[int(q*2)%2]) for q in(1,2,2.5,4)]
+        [P(feltp(m-12),t+q*e,.13,-.2) for q in hit for m in c[:2]]; P(tubl(B-12 if B>40 else B,2.7*e),t,.11); P(tubl(B-12 if B>40 else B,1.7*e),t+3*e,.09)
+        if j%2: M_(msaw((78,74,79,76)[j%4],2.4*e,3),t+2.5*e,.028,.35)
+BAR=dict(iron=2.8,khonsu=2.94,helheim=2.64,titan=3.0,norse=2.2,aksak=2.16,quark=2.144,abyss=3.1,savanna=2.4,tango=2.0,waltz=1.8,monk=2.04,raga=2.56,chase=1.47)
+END=dict(iron=((35,47,54,59,62),feltp),khonsu=((44,56,59,63,68),qan),helheim=((41,53,56,60,65),icet),titan=((39,51,58,63,66),gam),norse=((37,49,56,64,68),kant),aksak=((35,47,54,59,66),sant),quark=((34,49,58,61,65),glas),abyss=((35,47,54,62,66),harp),savanna=((45,57,61,64,69),kora),tango=((43,55,58,62,67),pno),waltz=((41,57,60,65,77),box),monk=((40,52,56,59,64),lute),raga=((38,50,57,62,66),lambda m:sitar(m,2.,1)),chase=((36,48,60,63,67),stac))
 def play(style):
     bar=BAR[style]; n=int((D-1.9)/bar); tend=n*bar; mood=None; j=0
     for i in range(n):
@@ -223,5 +532,5 @@ def play(style):
         j=0 if mo!=mood else j+1; mood=mo; globals()[style](t,j,i,mo,i>n-6)
     ms,ins=END[style]; [P(ins(m),tend+.04*k,.3) for k,m in enumerate(ms)]; [M_(bow(m,D-tend-.7,1500,0),tend,.06) for m in ms[1:4]]
     if style=='chase': K(timp(36),tend,.5)
-    plk[:]=filt(plk,dict(savanna=5200,tango=4600,monk=3200,raga=3000,waltz=6000,chase=5000)[style],'low',1)  # take the edge off, a voice speaks over it
+    plk[:]=filt(plk,dict(iron=4800,khonsu=5200,helheim=5000,titan=4600,norse=5200,aksak=5000,quark=5000,abyss=4600,savanna=5200,tango=4600,monk=3200,raga=3000,waltz=6000,chase=5000)[style],'low',1)  # take the edge off, a voice speaks over it
     print('score',style,n,'bars of',bar,'s, last chord at %.1f of %.1f'%(tend,D))

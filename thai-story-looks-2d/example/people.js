@@ -1,0 +1,5 @@
+const S=[t=>{voidB('#0c1020','#2a3450','#4a5a80');lit(GREY,()=>{head(280,430,.72,t,{...ERIC,eye:1.2,brow:-.7});head(800,430,.72,t,ERICF);head(280,1040,.72,t,{...CHAR,mouth:'smile'});head(800,1040,.72,t,{...DOC,mouth:'smile'});head(280,1620,.72,t,{...MUM,brow:-.5,hat:scarfF('#8a6a50')});head(800,1660,.72,t,MAG)})},
+t=>{camp3(t);lit(GREY,()=>{mum3(320,1500,.8,t);kid3(620,1500,.95,t,{ra:[1.5,.1]})});guard(900,1500,.86,t);ashS(t)},
+t=>{voidB('#10060c','#3a1428','#6a2a40');lit(NIGHT,()=>mag3(540,1640,1.2,t,{la:[.7,.4],ra:[.7,.4]}))},t=>{camp3(t);lit(GREY,()=>gate3(540,1560,1000,1100,.9,t));field3(540,1000,500,t,1)},
+t=>{office3(t,.7);coin3(300,1300,150,t,.5);coin3(760,1300,110,t,1.2)},t=>{under3(t)},t=>{study3(t);lit(HALL,()=>{chessP(400,1400,1.4,'#e8dcc8',1);chessP(650,1400,1.4,'#3a2a24',1);chessP(850,1400,1.2,'#3a2a24')})},
+t=>{beach3(t);for(let i=0;i<5;i++)missile(200+i*170,500+i%2*120,.7,3.0,t);lit(NOON,()=>magB(540,1500,.6,t))},t=>{house3(t,0);suitc(300,1500,1,'#7a5236');shoes(760,1500,1.3)},t=>house3(t,1),t=>school3(t),t=>{LOOK=1;voidB('#7a1420','#d8303a','#ffb040');lit(NOON,()=>magB(540,1000,1.1,t));LOOK=0}];
