@@ -1,8 +1,9 @@
-"""Five scores that do not resemble each other. audio.py runs this file when script.json has "score": "waltz" | "monk" | "raga" | "chase" | "tango".
+"""Six scores that do not resemble each other. audio.py runs this file when script.json has "score": "waltz" | "monk" | "raga" | "chase" | "tango" | "savanna".
 One steady pulse runs from the first bar to the last; the mood of each section (mystery = calm, tense = dark, hopeful = warm) decides what is played on it.
 waltz: music box, electric piano, brushes, 3/4 in F      monk: lute, harpsichord, flute, low choir, frame drum, bells, 6/8 in E phrygian
 raga: sitar, tanpura drone, tabla, singing bowl, 4/4 in D  chase: biting low strings, timpani, brass, theremin, 7/8 in C minor
 tango: accordion, violin, piano, plucked bass, castanets, 3-3-2 beat in G minor / B flat
+savanna: kora, balafon, talking drum, djembe, shaker, bell, voices, 12/8 in A mixolydian / F# minor
 Only instruments made here from sums; no samples and no existing melody."""
 from scipy.signal import lfilter
 R2=np.random.default_rng(11); _C={}
@@ -168,8 +169,53 @@ def tango(t,j,i,mo,last):
         run=[(67,69,70,72,74,72,70,69),(66,69,72,74,75,74,72,69),(67,70,72,75,79,75,72,70),(66,69,72,74,78,74,72,69)][j%4]; [P(pno(m),t+k*b/2,.17 if k in(0,3,6) else .09,.4*(-1)**k) for k,m in enumerate(run)]
         [K(cast(),t+k*b,.12,.35) for k in(0,1.5,3)]; K(timp(B),t,.34); K(timp(B),t+3*b,.18)
         if j%2==0: P(vio([79,82][(j//2)%2],1.5,-2),t,.11,.25)
-BAR=dict(tango=2.0,waltz=1.8,monk=2.04,raga=2.56,chase=1.47)
-END=dict(tango=((43,55,58,62,67),pno),waltz=((41,57,60,65,77),box),monk=((40,52,56,59,64),lute),raga=((38,50,57,62,66),lambda m:sitar(m,2.,1)),chase=((36,48,60,63,67),stac))
+# ----
+# savanna: 12 quick beats to the bar, drums lead
+@cached
+def kora(m): x=norm(ks_(f0(m),1.5,.9,.9965)); return cut(norm(x+.18*ks_(f0(m+12),1.5,1.,.99)/1.5),.001,.2)
+@cached
+def bala(m): n,t=tt_(.7); w=2*np.pi*f0(m)*t; return cut(norm(np.sin(w)*np.exp(-t/.16)+.32*np.sin(3.98*w)*np.exp(-t/.045)+.12*np.sin(9.2*w)*np.exp(-t/.015)+.06*np.sign(np.sin(w))*np.exp(-t/.1)+.12*R2.normal(size=n)*np.exp(-t/.003)),.0005,.1)
+@cached
+def talk(a,b,d):  # talking drum: the pitch is squeezed from a to b (Hz)
+    n,t=tt_(d+.12); u=np.minimum(1,t/d); f=a+(b-a)*u*u*(3-2*u); w=2*np.pi*np.cumsum(f)/SR; return cut(norm(np.sin(w)*np.exp(-t/(d*.8))+.3*np.sin(1.6*w)*np.exp(-t/.06)+.3*filt(R2.normal(size=n),[400,3000],'band')*np.exp(-t/.008)),.0008,.05)
+@cached
+def djem(k):
+    if k==0: n,t=tt_(.5); return cut(norm(np.sin(2*np.pi*(66*t+1.3*(1-np.exp(-30*t))))*np.exp(-t/.16)+.25*filt(R2.normal(size=n),900,'low')*np.exp(-t/.015)),.001)
+    n,t=tt_(.22); return cut(norm(filt(R2.normal(size=n),[900,6500],'band')*np.exp(-t/(.03 if k==2 else .016))+(.9 if k==1 else .3)*np.sin(2*np.pi*(330 if k==1 else 520)*t)*np.exp(-t/.05)),.0005,.04)
+@cached
+def shk(): n,t=tt_(.11); return norm(filt(R2.normal(size=n),[4500,11000],'band')*np.sin(np.pi*np.minimum(1,t/.11))**1.5)
+@cached
+def gank(k): n,t=tt_(.5); f=(740,1108)[k]; return cut(norm(sum(a*np.sin(2*np.pi*f*r*t)*np.exp(-t/q) for r,a,q in((1,1,.12),(1.51,.5,.08),(2.7,.3,.04)))),.0008,.1)
+@cached
+def vox(m,d):  # a few voices on "oh"
+    n,t=tt_(d); x=0
+    for c,p,v in((-.08,.1,4.7),(0,.5,5.2),(.07,.8,4.9)): w=np.cumsum(f0(m+c)*(1+.005*np.sin(2*np.pi*v*t+p*6)*np.minimum(1,t/.4)))/SR; x=x+2*((w+p)%1)-1
+    y=sum(a*filt(x,[f*.88,f*1.12],'band',1) for f,a in((450,1.),(830,.7),(2700,.12)))+.25*filt(x,600,'low'); return cut(norm(y),.09,.22)
+def savanna(t,j,i,mo,last):
+    b=.2
+    if mo=='hopeful':
+        B,c=[(45,(57,61,64,69)),(50,(57,62,66,69)),(43,(55,59,62,67)),(45,(57,61,64,69))][j%4]
+        [P(ub(B+q),t+k*b,g) for k,q,g in((0,0,.46),(5,7,.24),(6,12 if B<48 else 0,.32),(9,7,.24))]
+        ar=[(0,2,1,3,2,1,0,3,2,1,2,3),(0,1,2,1,3,2,0,1,3,2,3,1)][j%2]; [P(kora(c[q]+12*(k%4==3)),t+k*b,.12 if k%3==0 else .075,.35*(-1)**k) for k,q in enumerate(ar)]
+        mel=[((0,76),(2,78),(3,76),(5,73),(6,71),(8,73)),((0,74),(3,78),(5,76),(6,74),(9,69)),((0,71),(2,74),(3,79),(6,78),(8,76),(9,74)),((0,73),(3,76),(6,69),)][j%4]
+        if j>=2: [P(bala(m),t+k*b,.13,-.3) for k,m in mel]
+        if j%4==3: [M_(vox(m,1.3),t+6*b,.055,.2) for m in(57,64,69)]
+        [K(djem(q),t+k*b,g,-.1) for k,q,g in((0,0,.34),(3,1,.12),(4,1,.09),(6,0,.26),(8,2,.12),(10,1,.12),(11,1,.09))]; [K(shk(),t+k*b,.05 if k%3 else .085,.4) for k in range(12)]; [K(gank(k in(0,7)),t+k*b,.032,.5) for k in(0,2,4,5,7,9,11)]
+    elif mo=='mystery':
+        B,c=[(42,(54,61,66,69)),(42,(54,61,64,69)),(38,(54,57,62,69)),(40,(56,59,64,68))][j%4]
+        P(ub(B),t,.42); P(ub(B+7),t+6*b,.2); [P(kora(c[q]+(12 if k>5 else 0)),t+k*b,.125,.4*(-1)**k) for k,q in((0,0),(2,1),(3,2),(5,3),(7,1),(9,2))]
+        [M_(vox(m,2.2),t,.034,-.2) for m in(c[0],c[2])]
+        if j%2: P(flute([73,69,66,71][(j//2)%4],1.3),t+4*b,.05,.3); K(talk(150,215,.24),t+9*b,.09,-.4)
+        [K(shk(),t+k*b,.05,.4) for k in(0,3,6,9)]; K(djem(0),t,.22)
+    else:
+        B,c=[(42,(54,61,66)),(42,(54,61,66)),(43,(55,62,67)),(41,(53,60,65))][j%4]
+        [P(ub(B+q),t+k*b,g) for k,q,g in((0,0,.5),(3,0,.3),(5,0,.34),(8,12,.3),(10,0,.34))]; [P(stac(B+12),t+k*b,.14 if k in(0,5,8) else .07,-.2) for k in(0,2,3,5,6,8,9,11)]
+        [K(djem(q),t+k*b,g,-.1) for k,q,g in((0,0,.46),(2,1,.13),(3,2,.17),(5,0,.36),(7,1,.14),(8,2,.18),(10,0,.32),(11,1,.14))]; K(talk(130,250,.2),t+3*b,.16,-.45); K(talk(260,140,.26),t+(9 if j%2 else 6)*b,.16,.45)
+        [K(shk(),t+k*b,.075,.4) for k in range(0,12,1)]; [P(bala(c[q]+12),t+k*b,.1,.3) for k,q in((0,0),(1,2),(3,1),(6,2),(7,0),(9,1))]
+        if j%2: [M_(brass(m,1.),t+6*b,.05,.1) for m in(c[0],c[1])]
+        else: [M_(vox(m,.9),t,.06,-.1) for m in(c[0],c[0]+12)]
+BAR=dict(savanna=2.4,tango=2.0,waltz=1.8,monk=2.04,raga=2.56,chase=1.47)
+END=dict(savanna=((45,57,61,64,69),kora),tango=((43,55,58,62,67),pno),waltz=((41,57,60,65,77),box),monk=((40,52,56,59,64),lute),raga=((38,50,57,62,66),lambda m:sitar(m,2.,1)),chase=((36,48,60,63,67),stac))
 def play(style):
     bar=BAR[style]; n=int((D-1.9)/bar); tend=n*bar; mood=None; j=0
     for i in range(n):
@@ -177,5 +223,5 @@ def play(style):
         j=0 if mo!=mood else j+1; mood=mo; globals()[style](t,j,i,mo,i>n-6)
     ms,ins=END[style]; [P(ins(m),tend+.04*k,.3) for k,m in enumerate(ms)]; [M_(bow(m,D-tend-.7,1500,0),tend,.06) for m in ms[1:4]]
     if style=='chase': K(timp(36),tend,.5)
-    plk[:]=filt(plk,dict(tango=4600,monk=3200,raga=3000,waltz=6000,chase=5000)[style],'low',1)  # take the edge off, a voice speaks over it
+    plk[:]=filt(plk,dict(savanna=5200,tango=4600,monk=3200,raga=3000,waltz=6000,chase=5000)[style],'low',1)  # take the edge off, a voice speaks over it
     print('score',style,n,'bars of',bar,'s, last chord at %.1f of %.1f'%(tend,D))

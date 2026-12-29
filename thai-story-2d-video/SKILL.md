@@ -47,6 +47,7 @@ th-TH-NiwatNeural, `+0%`, one take per sentence, chosen by the user: do not offe
 | อิลลูมินาติ | อิลลูมินา ติ | plain ending is read นาด; never ตี้ |
 | สเตรนจ์ | สะเตรนจ์ | |
 | วิชานติ | วิชาญ ติ | the user, 28 Dec 2026: วิ-ชาน-ติ, not วิ-ชา-นิต. Plain วิชานติ comes out as วิชานิต. วิชาญติ works inside a sentence, but before a pause ติ goes silent as in ชาติ; the space cures both. `gap.py WORK วิชานติ` must show a silent gap of 50 ms or more at 65-80% of the word |
+| วาคานด้า | \u200bวา\u200bคาน\u200bด้า\u200b | the user chose วาคานด้า (the Thai film title), not วากานด้า, 29 Dec 2026; without the marks the voice cuts it วาคาน\|ด้า or ดินแดนวา\|คาน |
 | คธอน | คะธอน | |
 | วาร์เน | วาเน | |
 
@@ -65,7 +66,7 @@ Female voice, only when the user asks: tested 28 Dec 2026, the native th-TH-Prem
 
 ## Drawing
 
-`scene.js` is made from `base.js`, `lib.js`, `lib2.js`, `lib3.js`, `lib4.js`, `lib5.js`, `lib6.js`, `lib7.js`, `lib8.js`, `lib9.js` and `scenes.js`; edit those, never `scene.js`.
+`scene.js` is made from `base.js`, `lib.js`, `lib2.js`, `lib3.js`, `lib4.js`, `lib5.js`, `lib6.js`, `lib7.js`, `lib8.js`, `lib9.js`, `lib9b.js` and `scenes.js`; edit those, never `scene.js`.
 
 - Timing: `at(scene,'word')` is the second a word is spoken; `since(t,t0)` pops something in, `off(t,t0)` fades it out just before t0, `ss()` eases, `mix()` blends, `al(alpha,fn)` and `at0(x,y,scale,fn,rot)` wrap drawing.
 - `base.js`: `sky sun cloud ridge tree pine ground rr circ ell poly path txt`.
@@ -81,6 +82,7 @@ Female voice, only when the user asks: tested 28 Dec 2026, the native th-TH-Prem
 - `lib8.js` (many universes): `AC` (teen in a denim jacket), `sdoor(x,y,r,t,fn)` (star-shaped door, `fn` draws what is seen through it), `star5`, `octo` (one-eyed tentacle beast), other versions of the sorcerer `DF` `D8` `SI` (corrupted) `ZB` (undead, `souls`), `note` (music note), `ilhall`+`bench` (six guardians), `ruin` (broken world), `crash2(t,k)` (two worlds colliding). `wd` also takes `c`, `cd` (coat colours) for another version of Wanda.
 - `lib9.js` (the all-seeing amulet): `eya(x,y,s,open,t,{c,look,gem,rays,chain,dim})`, `beam` (cone of light), `tring` (ring of time), `kclock`, `TG` (tiger-headed mage) and `worm` (giant caterpillar), both forms of Agamotto, `VD` (Doctor Voodoo) with `staff`, `apple(x,y,s,eaten)`, `stupa` (shrine with painted eyes), `shad` (shadow creature), `mind` (head in profile, `fn` draws the thought), `frame` (old film frame).
 - `lib9.js`, second half (Agatha Harkness, clip 13): `AW` (series witch, violet), `AS` (1693), `AN` (Agnes, neighbour), `AGH` (ghost), `AOL` (comic, old teacher), `AY` (comic, young again), `DTH` (Death, half skull), `NSC` (Nicholas Scratch) with `gst`, `NIC` (little son), `BIL` (Billy, `pow:1`), `COV` (hooded witch, `frown:1 shut:1`), `cat`, `beast`, `seven`, `road` (glowing path), `locket`, `flamelet`. `folk` takes `frown` and `shut`.
+- `lib9b.js` (Wakanda, clip 14): `wk` (dark-skinned adult; hair `h`: short twist bun bald braids mohawk; `long bare armour fur beard goat claws crown cloak fem ang smile wide shut pow la ra lh rh`) with presets `KT` (T'Challa in civilian black), `KM` (Killmonger), `SU` (Shuri), `DM2` (Dora Milaje), `MB` (M'Baku), `BA` (first king before the suit); `BP` (Black Panther suit: `hot` violet lines, `gold` rival suit, `old` first king), `bast`, `herb`, `ore(x,y,s,t,dead)`, `rshield`, `ham`, `meteor`, `spear`, `thr` (throne), `crate`, `fire`, `gal`, `paw`, `gor`, `cow hut acac bird`; backgrounds `sav` (savanna), `wcity(t,rise,night)` (golden city with train), `falls` (waterfall arena), `veild` (dome of illusion), `flyr` (aircraft).
 - Bolts, books and floating objects: keep them off faces and off the label; draw them beside the figure or before it.
 - `ear.py 'sentence' ...` speaks spellings side by side and shows their loudness curves.
 - `check_final.sh CLIP.mp4` checks the finished MP4 (`smooth.py`, `fin.py`) and draws `test/fin0.png`, `fin1.png`.
@@ -103,7 +105,7 @@ Female voice, only when the user asks: tested 28 Dec 2026, the native th-TH-Prem
 
 The user, 28 Dec 2026: "รู้สึกว่ามันซ้ำ ๆ กันหมด ขอแตกต่างกันบ้าง". Clips 01-12 all had the same three pieces in D. Set `S['score']='<style>'` in `mk_sfx.py`; `score.py` then plays one steady pulse from first bar to last and the mood of each section decides what is played on it. Without it the old music comes back: do not use that again.
 
-- Used so far: `waltz` (08: music box, electric piano, 3/4, F), `monk` (09: lute, harpsichord, flute, low choir, 6/8, E phrygian), `raga` (10: sitar, tanpura, tabla, 4/4, D), `chase` (11: biting strings, timpani, brass, theremin, 7/8, C minor), `tango` (13: accordion, violin, piano, castanets, 3-3-2, G minor). The `score.py` of thai-tiktok-3d-video has an organ, a synth and a piano score (07).
+- Used so far: `waltz` (08: music box, electric piano, 3/4, F), `monk` (09: lute, harpsichord, flute, low choir, 6/8, E phrygian), `raga` (10: sitar, tanpura, tabla, 4/4, D), `chase` (11: biting strings, timpani, brass, theremin, 7/8, C minor), `tango` (13: accordion, violin, piano, castanets, 3-3-2, G minor), `savanna` (14: kora, balafon, talking drum, djembe, voices, 12/8, A / F# minor). The `score.py` of thai-tiktok-3d-video has an organ, a synth and a piano score (07).
 - For a new clip write a new style function that suits the story, with another metre, key and leading instrument than the last clips; add it to `BAR` and `END`. The instruments in `score.py` can be combined in new ways.
 - Check by numbers, since you cannot hear it: `tune_test.py` (each instrument in tune), `musiccmp.py A.wav B.wav ...` on the `audio/music.wav` of several clips (bar length, main notes, brightness), and `audio.py` prints voice over music, 16-18 dB in the speech band. Keep the plucked part under about 2500 Hz brightness.
 - `python remix.py OLD.mp4 NEW.mp4` changes the sound of a finished clip.

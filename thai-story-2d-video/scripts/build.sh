@@ -6,7 +6,7 @@
 # build.sh all "TITLE"               everything -> TITLE.mp4 (3:47 min for a 2:51 clip on the user's PC; run in the background)
 # build.sh deliver "TITLE"           TITLE.mp4 + cover.png + caption.txt -> ../คลิปพร้อมโพสต์/NN TITLE/
 cd "$(dirname "$0")"; PY="$(cat venv.path)"; export PYTHONUTF8=1; m=$1; shift
-js() { cat base.js lib.js lib[2-9].js scenes.js > scene.js; }
+js() { cat base.js lib.js lib[2-9]*.js scenes.js > scene.js; }
 voice() { js; V=$("$PY" mk_script.py; "$PY" -c "import json;print(json.load(open('script.json',encoding='utf-8'))['voice'])" | tr -d '\r'); case "$V" in *DIFF*) echo "$V"; return 1;; esac
  "$PY" mkproject.py >/dev/null && "$PY" narrate.py sample "$V" >/dev/null && "$PY" mkproject.py && "$PY" narrate.py build && "$PY" read_check.py && node split_check.js && "$PY" mk_sfx.py && "$PY" mkproject.py >/dev/null && "$PY" cues.py; }
 case $m in
