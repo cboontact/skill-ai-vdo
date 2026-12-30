@@ -1,8 +1,10 @@
 import re,numpy as np
 s=open('audio.py',encoding='utf-8').read(); s=s[:s.index("_st_=json.load")]; exec(compile(s,'a','exec'))
 import json
-seen={}
+import sys; I9,N9=(int(sys.argv[1]),int(sys.argv[2])) if len(sys.argv)>2 else (0,1)  # part I of N, to run several at once
+seen={}; K9=sorted(set(a[0] for a in PJ['sfx']))[I9::N9]
 for a in PJ['sfx']:
+    if a[0] not in K9: continue
     if a[0] in seen: continue
     seen[a[0]]=1; sfx[:]=0; b=list(a); b[1]=20.; 
     if a[0]=='chalk': b[2]=22.
