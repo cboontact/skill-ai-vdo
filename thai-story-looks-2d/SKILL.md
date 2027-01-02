@@ -1,6 +1,6 @@
 ---
 name: thai-story-looks-2d
-description: Makes a finished vertical (9:16) Thai story or explainer clip for TikTok/Reels/Shorts in one of three richer 2D looks - จอเงิน = A cinema light (แสงเงาแบบหนัง, no outlines, moonlight, fog, soft shadow), หมึกเดือด = B ink comic (คอมิกหมึกเข้ม, thick lines, black shadows, halftone dots), นิทานกระดาษ = C cut paper (กระดาษตัดซ้อนชั้น, layered paper with drop shadows) - with realistic body proportions and film-like shots, on the same voice, captions, music, cover and delivery pipeline as thai-story-2d-video. Use it when the user asks for จอเงิน, หมึกเดือด, นิทานกระดาษ, สไตล์ A, B or C, แสงเงา, ภาพแบบหนัง, ลายเส้นคอมิก, กระดาษตัด, a new or better drawing style, or wants to change a clip made this way. For the original big-head cartoon look (หัวโต) use thai-story-2d-video.
+description: Makes a finished vertical (9:16) Thai story or explainer clip for TikTok/Reels/Shorts in one of three richer 2D looks - จอเงิน = A cinema light (แสงเงาแบบหนัง, no outlines, moonlight, fog, soft shadow), หมึกเดือด = B ink comic (คอมิกหมึกเข้ม, thick lines, black shadows, halftone dots), นิทานกระดาษ = C cut paper (กระดาษตัดซ้อนชั้น, layered paper with drop shadows) - with realistic body proportions and film-like shots, on the same voice, captions, music, cover and delivery pipeline as thai-story-2d-video. Use it when the user asks for จอเงิน, หมึกเดือด, นิทานกระดาษ, สไตล์ A, B or C, แสงเงา, ภาพแบบหนัง, ลายเส้นคอมิก, กระดาษตัด, a new or better drawing style, or wants to change a clip made this way. For หัวโต (big-head cartoon), ลายเส้นฮีโร่ (comic figures) or แต้มล้านนา (Lanna mural) use thai-story-2d-video.
 ---
 
 # Thai story clip, three looks from one drawing kit
@@ -17,7 +17,9 @@ The user asked for a name for every look (29 Dec 2026).
 
 | Name the user uses | Also | What it is |
 |---|---|---|
-| **หัวโต** (Big Head) | การ์ตูน, แบบเดิม | flat cartoon with big heads, skill thai-story-2d-video |
+| **หัวโต** (Big Head) รุ่น 1, 2, 3 | การ์ตูน, แบบเดิม | flat cartoon with big heads, skill thai-story-2d-video |
+| **ลายเส้นฮีโร่** (Hero Line) | ลายเส้นเวน่อม | comic figures of clips 42-59, skill thai-story-2d-video |
+| **แต้มล้านนา** (Lanna Mural) | แนวล้านนา, แบบกระซิบรัก | northern Thai temple mural, skill thai-story-2d-video |
 | **จอเงิน** (Silver Screen) | A, แสงเงาแบบหนัง | cinema light, LOOK 0 |
 | **หมึกเดือด** (Hot Ink) | B, คอมิกหมึกเข้ม | ink comic, LOOK 1 |
 | **นิทานกระดาษ** (Paper Tale) | C, กระดาษตัด | cut paper, LOOK 2 |
@@ -61,3 +63,16 @@ Clip 23 shows a Nazi camp. Keep it dignified: no swastikas or insignia, uniforms
 Check a new shape in the chosen look: blur does not exist in B and C, so a soft shadow becomes a hard one there.
 
 **Voice.** A version with its own rate and pitch for each sentence was rejected: "เดี๋ยวเร็ว เดี๋ยวช้า นึกว่าคุยสองคน เอาแบบเดิมก่อน". Keep the plain reading.
+
+## Spare looks (1 Jan 2027): stills only, not for use unless asked
+
+Four more looks drawn as stills with Doom and Strange (close-up, full figure, fight). The user turned all four down for the next story ("ไม่เอา แต่เก็บสกิลไว้ก่อน"). Do not offer them again as new; use one only when the user names it. See `spare-looks/spare-looks.jpg`.
+
+| Look | Code | Note |
+|---|---|---|
+| 1 เงาย้อนแสง | `c.js` `s1`; `fig` `bodyD` `bodyS` `beam` `ring` `fog` `ridge` | black figures with a lit edge; faces hardly show, hard to tell many people apart |
+| 2 หนังตะลุง | `c.js` `s2`; `pier` `dots` `kan` `puD` `puS` `cloth` `rod` | pierced leather puppets in profile with one moving arm; little facial expression |
+| 3 เกมพิกเซล | `c.js` `s3`; `px` `spr` (letter rows) `PAL` `ptx` | 180x320 canvas scaled by 6, fixed palette; health bars and speech boxes |
+| 4 ตุ๊กตาดิน 3 มิติ | `d.glsl` `d.py` | matte clay, WebGL ray marching; `bt` 0 standing, 1 fight; hands are still balls |
+
+Copy the folder into a work folder and run there with the venv python: `c.py 1 2 3` writes `s<look>_<scene>.png` and the sheet `t.png`; `d.py 1080 1920 6 out.png <scene 0-2>` draws the clay look. None has been animated, and none is joined to the clip pipeline yet: make a short moving test before a whole clip.

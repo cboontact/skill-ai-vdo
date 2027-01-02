@@ -1,0 +1,5 @@
+// ---- clip 46
+const katN=(x,y,a,s=1)=>at0(x,y,s,()=>{cel('M-9 -60 L9 -60 L8 -330 Q2 -356 -6 -330 Z','#e8ecf4',{l:7,sx:5});cel('M-34 -62 H34 V-46 H-34 Z','#c8a04a',{l:6});cel('M-9 -46 H9 V40 H-9 Z','#17131c',{l:6})},a);
+const cel2=(x,y,r,t,bad,sd)=>{const p=[];for(let i=0;i<24;i++){const A=i*.2618,q=r*(1+.09*Math.sin(A*5+t*4+sd));p.push([x+Math.cos(A)*q,y+Math.sin(A)*q])}poly(p.map(([a,b])=>[x+(a-x)*1.08,y+(b-y)*1.08]),IK);poly(p,bad?'#6a3a9a':'#ff8a9a');circ(x-r*.2,y-r*.25,r*.2,'rgba(255,255,255,.5)');for(const q of[-1,1]){ell(x+q*r*.3,y-r*.02,r*.12,r*.17,IK);if(bad)path(`M${x+q*r*.12} ${y-r*.26} L${x+q*r*.46} ${y-r*.42}`,null,IK,r*.08)}path(bad?`M${x-r*.3} ${y+r*.42} Q${x} ${y+r*.2} ${x+r*.3} ${y+r*.42}`:`M${x-r*.26} ${y+r*.3} Q${x} ${y+r*.52} ${x+r*.26} ${y+r*.3}`,null,IK,r*.09)};
+const pencQ=(x,y,a,s=1)=>at0(x,y,s,()=>{cel('M-34 -60 H34 V-520 H-34 Z','#ffc83a',{l:9,sx:12});path('M-34 -60 L0 20 L34 -60 Z','#f0d0a0',IK,9);path('M-10 -4 L0 20 L10 -4 Z',IK);cel('M-34 -520 H34 V-560 H-34 Z','#c8ccd8',{l:8});cel('M-34 -560 H34 V-620 Q0 -640 -34 -620 Z','#ff8aa0',{l:8})},a);
+const CBF=(x,y,s,t,o={})=>CBL(x,y,s,t,o);

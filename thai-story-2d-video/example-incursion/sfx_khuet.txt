@@ -1,0 +1,72 @@
+M@0 H@4: T@6: M@8: H@11: M@12: H@14:
+title 1:อย่า .8
+water 1:ถม
+hit 1:โค่น .8
+boom 1:ขึด
+bell 2:ขึด
+wind 2:จะ
+moan 2:ความ .8
+pop 2:จับ
+paper 3:รวบรวม
+magic 3:สอง
+clank 3:ครัว
+bell 3:หลวง
+clank 4:ตำ
+whoosh 4:เอา
+fall 4:ครกหล่น
+metal 4:ครกหล่น+.8
+moan 4:อด .7
+wing 5:ผึ้ง
+wing 5:แตน
+swoop 5:งู
+boom 5:ตก .8
+bell 5:พิธี
+chirp 6:สัตว์
+steps 6:เก้ง
+growl 6:ช้าง
+boom 6:พัง
+dark 6:ใจคอ
+dark 7:น่ากลัว
+boom 7:ขึด .8
+bell 7:เจ็ด
+wind 7:ลาม
+water 8:ถมสมุทร
+punch 8:ห้าม
+water 8:หนองน้ำ
+shine 8:เทวดา
+water 9:แม่น้ำ
+clank 9:ขุดลัด
+hit 9:มาก .8
+pop 10:แหม่
+punch 10:ปิด
+door 10:ประตู
+punch 10:สร้าง .8
+wind 11:เรื่อง .7
+punch 11:โค่นต้น
+shine 11:เทวดา
+chirp 11:ร่มเงา
+punch 12:รื้อ
+dark 12:ผี
+laugh 12:เจอ
+swoop 12:ระวัง
+bell 13:เมืองเชียงใหม่
+paper 13:ตำนาน
+water 13:หนองน้ำ
+fire 13:แห้ง .8
+think 14:แล้ว
+fire 14:พิธี 1
+bell 14:ถอน
+warm 14:ดี
+think 15:งมงาย
+shine 15:ลอง
+water 15:บ่อ
+water 15:ถมหนอง
+chirp 15:แม่น้ำ
+wind 16:ร่มเงา .7
+paper 16:นัก
+warm 16:เกรงใจ
+chirp 16:ธรรมชาติ
+punch 17:ห้าม .8
+boom 17:ขึด .8
+choir 17:บางที .8
+end 17:ครับ

@@ -4,7 +4,7 @@
 Each scene is one continuous take, or one take per sentence with "takes": "sentence" (better for th-TH-NiwatNeural, which rushes past full stops). Only silences the voice made itself are lengthened: cutting inside speech sounds robotic."""
 import asyncio, edge_tts, re, json, sys, os, subprocess, wave, hashlib, numpy as np, imageio_ffmpeg
 P = json.load(open('project.json', encoding='utf-8')); FF = imageio_ffmpeg.get_ffmpeg_exe(); SR = 48000; os.makedirs('vo', exist_ok=True)
-SC = P['scenes']; RATE = P.get('rate', '+0%'); BYSENT = P.get('takes') == 'sentence'; GAP = P.get('sentence_gap', .38)
+SC = P['scenes']; RATE = P.get('rate', '+0%'); PITCH = P.get('pitch', '+0Hz'); BYSENT = P.get('takes') == 'sentence'; GAP = P.get('sentence_gap', .38)
 
 AS = P.get('say_as', {})  # {word in the script: spelling sent to the voice}, for words it misreads; captions and cues keep the script's word
 def spoken(text): return re.sub('|'.join(map(re.escape, sorted(AS, key=len, reverse=True))), lambda m: AS[m[0]], text) if AS else text
@@ -21,7 +21,7 @@ def unspoken(text, b):
     if ''.join(x[2] for x in out) != O: raise SystemExit('say_as: words do not line up: ' + ''.join(x[2] for x in out) + ' | ' + O)
     return out
 NODOT = lambda x: re.sub(r'\s*\.+\s*$', '', x)  # a closing full stop makes the voice read a short last word as an abbreviation: คน. -> ค.น.
-def take_path(voice, text): text = 'nodot ' + spoken(text); return f"vo/{voice}_{hashlib.md5((RATE + ('|s%s' % GAP if BYSENT else '') + text).encode()).hexdigest()[:8]}"
+def take_path(voice, text): text = 'nodot ' + spoken(text); return f"vo/{voice}_{hashlib.md5((RATE + PITCH.replace('+0Hz', '') + ('|s%s' % GAP if BYSENT else '') + text).encode()).hexdigest()[:8]}"
 async def synth(voice, text, sem):
     p = take_path(voice, text)
     if os.path.exists(p + '.json'): return
@@ -42,7 +42,7 @@ async def speak(voice, text, sem):
         for k in range(4):
             a = b''; b = []
             try:
-                async for x in edge_tts.Communicate(text, voice, rate=RATE, boundary='WordBoundary').stream():
+                async for x in edge_tts.Communicate(text, voice, rate=RATE, pitch=PITCH, boundary='WordBoundary').stream():
                     if x['type'] == 'audio': a += x['data']
                     else: b.append([x['offset'] / 1e7, x['duration'] / 1e7, x['text']])
                 if a and b: break

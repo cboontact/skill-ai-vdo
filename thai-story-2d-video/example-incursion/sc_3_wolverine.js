@@ -1,0 +1,34 @@
+// 13 Sabretooth
+t=>{const b=at(13,'เซเบอร์'),c=at(13,'มีกรง'),d=at(13,'ต่างกัน');
+ SHO(t,[[0,u=>{forestS(t,{mx:300});light(STL,()=>LGJ(620,1650,1.8,t,{p:'stand',m:'anger',look:-1}));al(.85,()=>{ell(230,1010,60,28,'#ffb020',-.15);ell(230,1010,14,26,IK);ell(380,1010,60,28,'#ffb020',.15);ell(380,1010,14,26,IK)})}],
+ [b-.12,u=>{sky(['#2a0c04','#8a3a14','#f0a030']);rays(540,860,t,'255,210,120',.14);const k=eoo(u/.45);light(WRM,()=>CLQ(SBT,540,mix(1050,850,k),mix(1.7,2.35,k),t,{m:u<1?'anger':'evil',yell:u<1}))}],
+ [c-.12,u=>{warD(t);const k=cl((t-at(13,'และหาย'))/1.4);light(WRM,()=>{WLV(270,1650,1.6,t,{p:'guard',m:'anger',q:{h:[[-90,-330],[150,-390]]}});SBT(800,1650,1.6,t,{flip:1,m:'evil',p:'guard'})});for(const X of[270,800])if(k>0&&k<1){for(let i=0;i<8;i++){const A=i*.785+t*2;at0(X+Math.cos(A)*150*(1-k*.4),1160+Math.sin(A)*230,1-k*.5,()=>path('M-16 0 H16 M0 -16 V16',null,'#7af0a0',13))}}if(t>at(13,'เหมือน'))txt('=',540,1180,260,'#ffdd57','center',IK,34)}],
+ [d-.12,u=>{sky(['#14040a','#5a0a1a','#c82a1a']);rays(540,860,t,'255,90,60',.12);light(RDL,()=>CLQ(SBT,540,840,2.5,t,{m:'evil',tilt:.12}))}]]);
+ LB('เซเบอร์ทูธ',t,b,c-.12,ORA,165);LB('เหมือนเป๊ะ',t,at(13,'เหมือน')-.05,d-.12,NVY,160);LB('หมอนี่ชอบฆ่า',t,at(13,'หมอนี่')-.05,99,RDD,145)},
+// 14 Magneto
+t=>{const b=at(14,'แม็กนีโต'),c=at(14,'กระชาก'),d=at(14,'ถึงได้');
+ SHO(t,[[0,u=>{sky(['#1a0c2a','#4a1a4a','#a83a5a']);light(NT,()=>CLQ(WLV,540,900,2.5,t,{m:'sad',p:'guard'}))}],
+ [b-.12,u=>{spaceQ(t);for(let i=0;i<9;i++){const A=t*.6+i*.7;at0(540+Math.cos(A)*420,900+Math.sin(A)*330,1,()=>cel('M-44 -20 L20 -34 L46 10 L-10 32 Z','#8a94a8',{l:7}),A*2)}light(RDL,()=>MGN(540,1600,1.9,t,{p:'shout',m:'anger',hands:['open','open'],noshadow:1}));for(let i=0;i<3;i++){const v=(t*.8+i/3)%1;g.beginPath();g.arc(540,1000,120+v*520,0,7);g.strokeStyle=`rgba(220,120,255,${.7*(1-v)})`;g.lineWidth=14;g.stroke()}}],
+ [c-.12,u=>{sky(['#12041e','#5a0a4a','#e0406a']);rays(540,1000,t,'255,170,230',.15);const q=Math.sin(t*41)*6;light(RDL,()=>{WLV(620+q,1660,1.8,t,{p:'shout',m:'shock',noshadow:1,k:0,q:{ln:-.14}});MGN(120,1500,.95,t,{p:'reach',m:'anger',hands:['open','open'],noshadow:1})});for(let i=0;i<34;i++){const v=(t*.8+rnd(i))%1,X0=620+(rnd(i+3)-.5)*260,Y0=1200+(rnd(i+7)-.5)*560,X=mix(X0,100+rnd(i+2)*200,v),Y=mix(Y0,760+rnd(i+4)*200,v)-Math.sin(v*3.14)*160;circ(X,Y,(9+rnd(i+1)*16)*(1-v*.4)+4,IK);circ(X,Y,(9+rnd(i+1)*16)*(1-v*.4),'#dfe9f6');circ(X-4,Y-5,4,'#fff')}}],
+ [d-.12,u=>{const k=eoo((t-at(14,'คือกรง')+.1)/.4);sky(['#0a1030','#2a3a72','#8a90c0']);rays(540,960,t,'255,240,210',.1*k);light(STL,()=>WLV(540,1720,2.15,t,{p:'guard',m:'shock',q:{h:[[-120,-330],[120,-330]]},hold:CLWS(k,'#f2e8d2')}));if(t>at(14,'ที่เขามี'))al(.9,()=>at0(860,680,.95,()=>{circ(0,0,170,IK);circ(0,0,156,'#6a2a3a');g.save();g.beginPath();g.arc(0,0,156,0,7);g.clip();light(WRM,()=>CLQ(JAM,0,20,1.15,t,{m:'sad'}));g.restore()}))}]]);
+ LB('แม็กนีโต',t,b,c-.12,PUR,175);LB('กระชากเหล็ก!',t,c+.05,d-.12,RDD,150);LB('กระดูกแต่เกิด',t,at(14,'คือกรง')-.05,99,'#8a5a20',140)},
+// 15 memory comes back
+t=>{const b=at(15,'ทั้งพ่อ'),c=at(15,'คราวนี้');
+ SHO(t,[[0,u=>{sky(['#0c0c30','#3a2a7a','#c88ad0']);rays(540,900,t,'255,240,255',.12);light(NT,()=>CLQ(LGJ,540,1000,2.3,t,{m:u>1.6?'shock':'',look:0}));const k=cl((t-at(15,'ก็กลับ')+.3)/1);if(k>0)for(let i=0;i<14;i++){const A=i*.4488,r=mix(1000,430,eoo(k*1.5-i*.04));at0(540+Math.cos(A)*r,900+Math.sin(A)*r*1.1,.7,()=>{path('M-60 -60 H60 V60 H-60 Z','#f4ead2',IK,8);g.fillStyle=['#c22a44','#3a6ad0','#3a9a5a','#e8a030'][i%4];g.fillRect(-46,-46,92,92)},i+t*.3)}}],
+ [b-.12,u=>{sky(['#2a1a4a','#a85a7a','#ffd09a']);glow(540,820,560,'255,230,190',.6);light(WRM,()=>{ghostF(JHW,230,1440,1.3,t,{m:'smile'},since(u,.05)>0?.92:0);if(t>at(15,'ทั้งโรส')-.1)ghostF(ROS,540,1400,1.35,t,{m:'smile'},.92);if(t>at(15,'ทั้งทุกคน')-.1)for(const[i,X]of[[0,800],[2,960]])ghostF(CWD[i],X,1440,1.2,t,{m:'smile'},.92)});light(NT,()=>LGJ(540,1840,1.3,t,{p:'sad',m:'sad',tear:1}))}],
+ [c-.12,u=>{sky(['#2a4a9a','#f08a6a','#ffe0a0']);glow(540,820,480,'255,245,200',.8);light(WRM,()=>CLQ(LGJ,540,900,2.6,t,{m:t>at(15,'เขาเลือก')+.5?'smile':'',shut:u<.9}))}]]);
+ LB('จำได้หมดแล้ว!',t,at(15,'ก็กลับ')-.05,b-.12,PUR,140);LB('เลือกที่จะจำ',t,at(15,'เขาเลือก')-.05,99,ORA,150)},
+// 16 Laura
+t=>{const b=at(16,'เธอถูก'),c=at(16,'เขารับ'),d=at(16,'และวัน');
+ SHO(t,[[0,u=>{cityN(t,{px:60});roofT(1500);light(NT,()=>{LRA(620,1640,1.8,t,{p:'guard',m:'anger'});LGJ(230,1640,1.6,t,{m:'shock',look:1})})}],
+ [b-.12,u=>{labT(t);tankG(540,1500,1.05,t,()=>light(LBT,()=>LRA(0,10,1.55,t,{noshadow:1,shut:1,p:'stand',hands:['relax','relax'],k:0})));at0(200,700,1,()=>{for(let i=0;i<9;i++){const y=i*52,a=Math.sin(t*2+i*.7)*64;path(`M${-a} ${y} H${a}`,null,'#f4ead2',7);circ(-a,y,14,'#ff5a6a');circ(a,y,14,'#ffb04a')}})}],
+ [c-.12,u=>{sky(['#2a2a6a','#e07a6a','#ffd890']);glow(540,900,480,'255,240,190',.6);path('M-60 1440 Q500 1400 1140 1440 V2000 H-60 Z','#4a3a6a');light(WRM,()=>{LRA(720,1640,1.6,t,{m:u>1?'smile':'sad',k:0,hands:['relax','relax'],p:'stand',flip:1});LGJ(370,1650,1.85,t,{p:'reach',m:'smile',hands:['relax','open'],q:{h:[[-110,-230],[150,-330]]}})})}],
+ [d-.12,u=>{sky(['#0c1440','#2a55b8','#f4c32c']);rays(540,900,t,'255,240,150',.16);light(DY,()=>{al(.4,()=>CLQ(WLV,540,640,2.7,t,{m:'smile',p:'proud',k:0}));LRA(540,1660,2.0,t,{yel:1,p:'proud',m:'smirk',k:eoo((u-.7)/.35),q:{h:[[-120,-270],[120,-270]]}})})}]]);
+ LB('ลอร่า',t,at(16,'ลอร่า')-.05,b-.12,GRN,195);LB('สร้างจากเลือด',t,at(16,'เลือด')-.05,c-.12,RDD,140);LB('พ่อกับลูก',t,at(16,'รับเธอ')-.05,d-.12,ORA,165);LB('ชุดของพ่อ',t,at(16,'ชุดของ')-.05,99,NVY,165)},
+// 17 somebody to go back to
+t=>{const b=at(17,'แต่แผล'),c=at(17,'และมัน'),d=at(17,'มันหาย');
+ SHO(t,[[0,u=>{sky(['#16204a','#3a4a8a','#a8a0d0']);light(STL,()=>WLV(540,1640,1.95,t,{p:'stand',m:'',k:1}));const k=cl((t-at(17,'หายได้'))/1);if(k>0&&k<1)for(let i=0;i<10;i++){const A=i*.628;at0(540+Math.cos(A)*240,1160+Math.sin(A)*330,1-k*.6,()=>path('M-16 0 H16 M0 -16 V16',null,'#7af0a0',13))}}],
+ [b-.12,u=>{sky(['#0a0a26','#2a1a4a','#6a3a6a']);light(NT,()=>CLQ(LGJ,540,960,2.4,t,{m:'sad',shut:u>1.3}));at0(540,1420,1,()=>{heartQ(0,-30,1.9,'#8a5a7a');path('M-8 -90 L16 -48 L-18 -16 L8 36',null,IK,10)})}],
+ [c-.12,u=>{forestS(t,{mr:150,mx:540,my:640});light(STL,()=>LGJ(540,1640,1.35,t,{p:'walk',m:'',flip:1}))}],
+ [d-.12,u=>{mansX(t);veil1(.3,'60,20,80');glow(540,1230,420,'255,220,140',.75);const k=es(u/3);light(WRM,()=>{for(const[F,x,s,o]of[[PFX,210,1.0,{m:'smile'}],[CWD[3],890,1.2,{m:'smile'}],[LRA,680,1.3,{m:'joy',p:'talk',hands:['relax','open'],k:0}]])F(x,1560,s,t+x,o);LGJ(mix(330,430,k),1680,mix(1.9,1.65,k),t,{p:u<2.6?'walk':'stand',m:u>1.4?'smile':'',hands:['relax','relax']})});moteL(540,1500,t,.8,'255,230,150',22,460,900)}]]);
+ LB('แผลที่ตัว',t,.1,b-.12,NVY,165);LB('แผลในใจ',t,at(17,'แผลในใจ')-.05,c-.12,PUR,170);LB('ใครสักคน',t,at(17,'ใครสัก')-.05,99,GRN,170)},

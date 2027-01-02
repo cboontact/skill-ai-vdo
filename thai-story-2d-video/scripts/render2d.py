@@ -10,9 +10,15 @@ async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(channel='msedge' if sys.platform=='win32' else 'chrome')
         async def work(k):
-            pg=await b.new_page(); pg.on('pageerror',lambda e:print('JS',e)); await pg.set_content(html); await pg.evaluate("document.fonts.load('800 40px K')")
+            async def op(new=0):
+                pg=await (await p.chromium.launch(channel='msedge') if new else b).new_page(); pg.on('pageerror',lambda e:print('JS',e)); await pg.set_content(html); await pg.evaluate("document.fonts.load('800 40px K')"); return pg
+            pg=await op()
             for f in F[k::K]:
-                d=await pg.evaluate(f"(()=>{{g.clearRect(0,0,W,H);draw({f});return cv.toDataURL('{'image/png' if test else 'image/jpeg'}',.96)}})()"); open(f"{'test/f_' if test else 'frames/'}{f:05d}.png",'wb').write(base64.b64decode(d.split(',')[1]))
+                d=await pg.evaluate(f"(()=>{{g.clearRect(0,0,W,H);draw({f});return cv.toDataURL('{'image/png' if test else 'image/jpeg'}',.96)}})()")
+                for r in range(5):  # RETRY: a tiny picture is a black one, the browser lost the canvas; draw it again in a new page
+                    if len(d)>(70000 if test else 30000): break
+                    await pg.close(); await asyncio.sleep(.5+r); pg=await op(r>0); d=await pg.evaluate(f"(()=>{{g.clearRect(0,0,W,H);draw({f});return cv.toDataURL('{'image/png' if test else 'image/jpeg'}',.96)}})()")
+                open(f"{'test/f_' if test else 'frames/'}{f:05d}.png",'wb').write(base64.b64decode(d.split(',')[1]))
         await asyncio.gather(*[work(k) for k in range(K)]); await b.close()
     print(len(F),'frames',round(time.time()-t),'s')
 asyncio.run(main())

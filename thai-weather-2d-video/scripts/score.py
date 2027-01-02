@@ -184,8 +184,21 @@ def ranat(t,j,i,mo,last):  # G pentatonic, 100 a minute, 4/4; calls and answers 
     P(ub(B),t,.42); P(ub(B+7 if B<45 else B-5),t+2*b,.28); P(ub(B),t+3.5*b,.2); [M_(bow(q,2.4,1600,0),t,.035) for q in c]
     [K(shk(),t+k*b/2,.09 if k%2 else .05,.35) for k in range(8)]; K(ching(1),t+b,.03,-.4); K(ching(0),t+3*b,.05,-.4)
     if j%8!=7: K(frame(0),t,.22); K(frame(0),t+2.5*b,.13); K(frame(1),t+3*b,.08,.3)
-BAR=dict(ranat=2.4,tango=2.0,waltz=1.8,monk=2.04,raga=2.56,chase=1.47)
-END=dict(ranat=((43,55,59,62,67,79),rnt),tango=((43,55,58,62,67),pno),waltz=((41,57,60,65,77),box),monk=((40,52,56,59,64),lute),raga=((38,50,57,62,66),lambda m:sitar(m,2.,1)),chase=((36,48,60,63,67),stac))
+def sueng(t,j,i,mo,last):  # F major five notes, a lilting 6/8: bamboo flute over a northern lute and hand drum
+    b=.28
+    B,c=[(41,(57,60,65)),(38,(57,62,65)),(46,(58,62,65)),(48,(55,60,67))][j%4]
+    mel=[((0,72),(2,74),(3,77),(5,74)),((0,72),(1,69),(3,74),(4,72),(5,69)),((0,74),(2,72),(3,69),(5,67)),((0,67),(2,69),(3,72)),((0,77),(2,79),(3,81),(5,79)),((0,77),(1,74),(3,72),(4,74),(5,77)),((0,74),(1,72),(2,69),(3,67),(5,65)),((0,67),(3,65))][j%8]
+    for n,(k,m) in enumerate(mel):
+        end=mel[n+1][0] if n+1<len(mel) else 6
+        M_(flute(m,(end-k)*b+.12),t+k*b,.11 if mo!='mystery' else .08)
+        P(lute(m-12),t+k*b,.15,.3); P(lute(m-12),t+k*b+.017,.09,.3)  # the doubled strings of the sueng
+    for k in(1,2,4,5): P(lute(c[k%3]),t+k*b,.085,-.35)
+    P(ub(B),t,.4); P(ub(B+7 if B<45 else B-5),t+3*b,.24); [M_(bow(q_,1.7,1500,0),t,.028) for q_ in c]
+    K(frame(0),t,.2); K(frame(1),t+3*b,.1,.3); K(frame(1),t+5*b,.055,.3); K(ching(0),t+3*b,.045,-.4)
+    [K(shk(),t+k*b,.055 if k%3 else .03,.4) for k in range(6)]
+    if j%8==7: [P(lute(m),t+4*b+z*b/2,.1+.02*z,.1) for z,m in enumerate((60,62,65,69))]
+BAR=dict(sueng=1.68,ranat=2.4,tango=2.0,waltz=1.8,monk=2.04,raga=2.56,chase=1.47)
+END=dict(sueng=((41,53,57,60,65),lute),ranat=((43,55,59,62,67,79),rnt),tango=((43,55,58,62,67),pno),waltz=((41,57,60,65,77),box),monk=((40,52,56,59,64),lute),raga=((38,50,57,62,66),lambda m:sitar(m,2.,1)),chase=((36,48,60,63,67),stac))
 def play(style):
     bar=BAR[style]; n=int((D-1.9)/bar); tend=n*bar; mood=None; j=0
     for i in range(n):
@@ -193,5 +206,5 @@ def play(style):
         j=0 if mo!=mood else j+1; mood=mo; globals()[style](t,j,i,mo,i>n-6)
     ms,ins=END[style]; [P(ins(m),tend+.04*k,.3) for k,m in enumerate(ms)]; [M_(bow(m,D-tend-.7,1500,0),tend,.06) for m in ms[1:4]]
     if style=='chase': K(timp(36),tend,.5)
-    plk[:]=filt(plk,dict(ranat=5200,tango=4600,monk=3200,raga=3000,waltz=6000,chase=5000)[style],'low',1)  # take the edge off, a voice speaks over it
+    plk[:]=filt(plk,dict(sueng=5600,ranat=5200,tango=4600,monk=3200,raga=3000,waltz=6000,chase=5000)[style],'low',1)  # take the edge off, a voice speaks over it
     print('score',style,n,'bars of',bar,'s, last chord at %.1f of %.1f'%(tend,D))

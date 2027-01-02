@@ -13,4 +13,18 @@ for s, t0, t1, t in (x for x in json.load(open(d + '/vo/words.json', encoding='u
         n += 1; v = beats(a[int(t0 * SR):int(t1 * SR)])
         if '-v' in sys.argv: print(s, t, round(t1 - t0, 2), round(v, 2))
         if v > .06: bad.append(f'scene {s} "{t}" at {t0:.1f}s')
+W = [x for x in json.load(open(d + '/vo/words.json', encoding='utf-8')) if len(x) == 4]
+# a consonant that the voice took as a word of its own is read as a letter: ดู|ม = "ดู มอ" (clip 34)
+for k, (s, t0, t1, t) in enumerate(W):
+    if t == 'อ' and W[k + 1:k + 2] and W[k + 1][3][:2] == 'มต': continue  # อมตะ is spoken อำ|มะ|ตะ, only its spelling is cut here
+    if W[k + 1:k + 2] and re.match('[\u0e30-\u0e3a]', W[k + 1][3]): continue  # เม|ร|ิกา: only the spelling is cut, the next part starts with a vowel sign
+    if re.fullmatch('[ก-ฮ]', t) and t not in 'ณธ': bad.append(f'scene {s} "{t}" read alone at {t0:.1f}s: respell the whole name')
+# a rest inside a phrase: จอห์นนี เบลซ was cut by .9 s because its space stood between two say_as borders
+try: C = [re.sub(r'\s', '', x['say']) for x in json.load(open(d + '/script.json', encoding='utf-8'))['scenes']]
+except (OSError, KeyError): C = []
+for s, c in enumerate(C, 1):
+    q = [x for x in W if x[0] == s]; i = 0
+    for x, y in zip(q, q[1:]):
+        i = c.find(x[3], i) + len(x[3])
+        if y[1] - x[2] > .3 and c[i:i + 1] not in tuple(',.!?"') + ('',): bad.append(f'scene {s} rest of {y[1] - x[2]:.1f}s between "{x[3]}" and "{y[3]}"')
 print('letter-by-letter reading:', '; '.join(bad) if bad else f'none ({n} long short-words checked)'); sys.exit(1 if bad else 0)

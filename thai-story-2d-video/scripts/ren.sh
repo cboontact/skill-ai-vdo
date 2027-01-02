@@ -1,0 +1,1 @@
+for i in $(seq 40); do cat base.js lib.js lib[2-9]*.js > test/all.js; n=$(node --check test/all.js 2>&1 | grep -oP "Identifier '\K\w+(?=' has already)"); [ -n "$n" ] || break; sed -i "s/\b$n\b/${n}S/g" lib9zzzs.js; echo "$n -> ${n}S"; done; node --check test/all.js

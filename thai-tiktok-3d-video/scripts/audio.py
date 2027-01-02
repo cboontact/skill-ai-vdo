@@ -106,7 +106,7 @@ sp=act>.9; V*=db(-17)/rms(V,sp); M*=db(-24.5)/rms(M); drm*=.55; M=M+drm*.5;
 # one steady level from start to end: the music no longer swells in the pauses (it used to rise 12 dB) and quiet and loud sections are evened out
 _b=lambda x: filt(x.mean(1),[300,5000],'band')
 _l=np.sqrt(np.maximum(1e-9,sosfiltfilt(butter(1,.25/(SR/2),output='sos'),(filt(M.mean(1),150,'high')**2)))); _l/=np.sqrt((_l[:int(D*SR)-SR]**2).mean()); M=M*np.clip(_l**-.85,db(-6),db(6))[:,None]; M*=db(-24.5)/rms(M)
-mix_m=M*db(-8.5); mix_s=S*.62*db(-5)
+mix_m=M*db(float(PJ.get('score',{}).get('gain',-8.5))); mix_s=S*.62*db(-5)
 _g=(act<.1)&(T<D-1.5); _lv=lambda x,m: 20*np.log10(rms(_b(x),m)); _u=_lv(mix_m,_g)-_lv(mix_m,sp); _q=_lv(mix_m+mix_s,_g)-_lv(mix_m+mix_s,sp); print('STEADY BED? in the pauses music is %+.1f dB and music with effects %+.1f dB against while speaking (want within 2) %s'%(_u,_q,'ok' if abs(_u)<2 and abs(_q)<2.5 else 'NOT STEADY'))
 mix=V+mix_m+mix_s; fade=np.clip((D-T)/.7,0,1); mix*=fade[:,None]
 print('voice vs bed during speech dB',20*np.log10(rms(V,sp)/rms(mix_m+mix_s,sp)),'gaps bed',20*np.log10(rms(mix_m+mix_s,act<.1)))
@@ -114,3 +114,4 @@ def save(n,x):
     with wave.open(n,'wb') as w: w.setnchannels(2);w.setsampwidth(2);w.setframerate(SR);w.writeframes((np.clip(x,-1,1)*32767).astype('<i2').tobytes())
 pk=np.abs(mix).max(); print('peak',pk); save(OUT,mix/pk*.89); save(OUT.replace('.wav','_music.wav'),M/np.abs(M).max()*.8)
 
+_mu=_lv(V,sp)-_lv(mix_m,sp); print('speech band: voice over music %.1f dB (aim 18; change score.gain in project.json)'%_mu)

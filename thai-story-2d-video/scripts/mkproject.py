@@ -12,7 +12,7 @@ def words(v):
     if n < 10: return DG[n]
     return {1: '', 2: 'ยี่'}.get(n // 10, DG[n // 10]) + 'สิบ' + ({0: '', 1: 'เอ็ด'}.get(n % 10, DG[n % 10]))
 fill = lambda t: re.sub(r'\{(\w+)\}', lambda m: words(X[m[1]]), t)
-P = {k: S[k] for k in ('voice', 'rate', 'takes', 'sentence_gap', 'word_shift', 'say_as', 'sfx_gain', 'fps') if k in S}
+P = {k: S[k] for k in ('voice', 'rate', 'pitch', 'takes', 'sentence_gap', 'word_shift', 'say_as', 'sfx_gain', 'fps') if k in S}
 scenes = [dict(say=fill(s['say']), subs=fill(s['subs']), lead=s.get('lead', .35), cues=[], look='sunny') for s in S['scenes']]
 json.dump(dict(P, duration=1, scenes=scenes), open('project.json', 'w', encoding='utf-8'), ensure_ascii=False)
 sys.argv = ['narrate.py', 'path']; ns = {}; src = open('narrate.py', encoding='utf-8').read(); exec(src[:src.index("if sys.argv[1] == 'sample'")], ns)

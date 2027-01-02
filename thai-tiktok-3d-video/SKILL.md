@@ -1,6 +1,6 @@
 ---
 name: thai-tiktok-3d-video
-description: Makes a finished vertical (9:16) TikTok/Reels/Shorts explainer video from a Thai script or topic - 3D scenes rendered in Blender or, for space and other formula-made worlds, with a much faster GPU ray tracer, natural Thai narration, word-pop Thai subtitles, synthesised music and sound effects, colour grade, final MP4. Use it whenever the user asks for a TikTok clip, short vertical video, คลิป TikTok, คลิปสั้น, วิดีโอแนวตั้ง, คลิปให้ความรู้, 3D explainer, or wants to change the voice (เสียงพากย์), subtitles, music or a scene of a clip made this way, even if they do not mention Blender or this skill. For flat 2D story clips use thai-story-2d-video.
+description: Makes a finished vertical (9:16) TikTok/Reels/Shorts explainer video from a Thai script or topic - 3D scenes rendered in Blender or, for space and other formula-made worlds, with a much faster GPU ray tracer; also greeting and trend clips with a dancing 3D toy goat and inflated 3D words (แพะ 3D, ตัวอักษร 3D, คลิปอวยพร, สไตล์ Gen Z) - natural Thai narration, word-pop Thai subtitles, synthesised music and sound effects, colour grade, final MP4. Use it whenever the user asks for a TikTok clip, short vertical video, คลิป TikTok, คลิปสั้น, วิดีโอแนวตั้ง, คลิปให้ความรู้, 3D explainer, or wants to change the voice (เสียงพากย์), subtitles, music or a scene of a clip made this way, even if they do not mention Blender or this skill. For flat 2D story clips use thai-story-2d-video.
 ---
 
 # Thai TikTok 3D video
@@ -10,6 +10,7 @@ Produces a ready-to-post 1080x1920 H.264 MP4 at 24 fps. The scripts read one fil
 ## Choose the renderer
 
 - **Space, planets, light, particles, an astronaut, microscopic or abstract worlds:** the WebGL ray tracer. Minutes for a 60-second clip. Read `references/webgl-notes.md` and start from `references/example-blackhole/`; it replaces steps 3 and 4 below.
+- **Greetings, holidays, trends, fun clips, big 3D words:** the toy kit, a dancing goat and inflated letters in the same ray tracer. About 3 minutes for a 35-second clip. Read `references/toy-notes.md` and start from `references/toy-kit/`; it replaces steps 3, 5 (subtitles) and 6 below.
 - **People, rooms, glassware, detailed props:** Blender, as described below. Over an hour on integrated graphics.
 
 Both write `frames/`, so narration, subtitles, sound and finishing are the same.
@@ -57,7 +58,7 @@ The first version of the example clip was rejected as unnatural, with wrong read
 
 ## project.json
 
-- `duration`, `voice`, `takes` (`sentence`), `sentence_gap` (0.38), `rate` (`+0%`; up to about `+8%` if a scene is too long), `word_shift` (seconds the sound trails the reported word times, default 0.07; `pause_check.py` prints it)
+- `duration`, `voice`, `takes` (`sentence`), `sentence_gap` (0.38), `rate` (`+0%`; up to about `+8%` if a scene is too long), `pitch` (`+0Hz`; fun and greeting clips use `+8%` with `+14Hz`, the same for the whole clip), `word_shift` (seconds the sound trails the reported word times, default 0.07; `pause_check.py` prints it)
 - `score`: the music, see "Music" below. The older `music` sections (`mystery`, `hopeful`) still work, but the user is tired of them.
 - `sfx`: `[name, time, ...]`. Names and arguments are the functions in `audio.py`: `bass`, `whoosh`, `drop`, `heart`, `ping`, `riser` take a time and gain (`ping` takes time, frequency, gain); `bubbles`, `bed`, `birds` take a start and end time first.
 - `scenes`, each with:
@@ -71,11 +72,11 @@ The first version of the example clip was rejected as unnatural, with wrong read
 
 ## Music: a different score for each clip
 
-**Background at one steady level.** The user, 29 Dec 2026, after clip 15: "ปรับเสียงพื้นหลังให้สม่ำเสมอ ตอนนี้ เวลาไม่พูดเสียงมันดังขึ้นมา". `audio.py` used to raise the music about 11 dB in every pause; now it stays at one level and evens out loud and quiet sections. It prints `STEADY BED?`: that line must say ok (within 2 dB) before delivery. Never bring back ducking that lets the music swell between sentences. The user heard this level in the Talokan clip (16) and chose it for all later clips ("กำลังดี", 29 Dec 2026): voice about 18 dB over the music in the speech band. Keep `M*db(-8.5)` and do not ask about it again.
+**Background at one steady level.** The user, 29 Dec 2026, after clip 15: "ปรับเสียงพื้นหลังให้สม่ำเสมอ ตอนนี้ เวลาไม่พูดเสียงมันดังขึ้นมา". `audio.py` used to raise the music about 11 dB in every pause; now it stays at one level and evens out loud and quiet sections. It prints `STEADY BED?`: that line must say ok (within 2 dB) before delivery. Never bring back ducking that lets the music swell between sentences. The user heard this level in the Talokan clip (16) and chose it for all later clips ("กำลังดี", 29 Dec 2026): voice about 18 dB over the music in the speech band. Keep that distance and do not ask about it again: `audio.py` prints `voice over music`, and `score.gain` (default -8.5) moves it to 18 dB.
 
 On 28 Dec 2026, after 12 clips with the same music, the user said "รู้สึกซ้ำเยอะละ". Look at what the last clips used and take another style; do not go back to `music`.
 
-- Set `"score": {"style": ...}` in `project.json`. The styles are in `scripts/score.py`: `organ` (growing pipe organ waltz), `synth` (driving 80s synth with drums), `piano` (felt piano and slow strings), `cosmic` (mysterious deep space, no beat; the user chose it for the black hole clip, 07). Used so far: `cosmic` (07). The thai-story-2d-video skill has more styles in its own `score.py`, in another format.
+- Set `"score": {"style": ...}` in `project.json`. The styles are in `scripts/score.py`: `organ` (growing pipe organ waltz), `synth` (driving 80s synth with drums), `piano` (felt piano and slow strings), `cosmic` (mysterious deep space, no beat; the user chose it for the black hole clip, 07). Used so far: `cosmic` (07), `club` (49, Jersey club with its own effects, in `references/example-goat/score.py`). The thai-story-2d-video skill has more styles in its own `score.py`, in another format.
 - Tie it to the story: `hit` at the biggest moment, `hush` where the picture asks a question or goes dark, `end` where the closing part starts. Without them it rises evenly to a peak at 84% of the way to the last scene. `levels` sets the whole curve by hand.
 - Keep the level near 0.7 under important lines. At full level the transcription lost a whole sentence.
 - To let the user choose, run `audio.py STYLE audio/STYLE.wav` for each candidate, then `music_swap.py FINISHED.mp4 audio/STYLE.wav OUT.mp4`. It copies the picture, so a comparison takes a minute or two. You cannot hear the result: check it with `voice_check.py audio/STYLE.wav` and let the user judge.
@@ -112,4 +113,4 @@ Finished clips go to `<project>/คลิปพร้อมโพสต์/NN <t
 
 **Word splits.** The voice cuts Thai into words by itself and can get it wrong (แม่มดรุ่นเดียว read แม่ม-ดรุ่น). After the voice is made run `node split_check.js` in the work folder and read every CUT and LUMP line; fix with `say_as` and `\u200b` (no sound, no pause) between the words. Only a CUT next to a foreign name may stay.
 
-**Reading check, required before every full build.** For an unusual name, voice the plain spelling and the suspected misreading in the same sentence: if their loudness curves match, the voice misreads it (วิชานติ slipped through because the odd transcript was blamed on the transcriber). A short last word followed by a full stop was read as an abbreviation (คน. → คอ-นอ, ฝน. → ฝอ-นอ); the user was upset and asked that it never happen again. `narrate.py` now drops the closing full stop, and `read_check.py` (run it right after `narrate.py build`) fails if such a word still has two beats: fix the wording, do not skip the check. Then transcribe the narration and compare it with the script line by line; explain or fix every added or missing syllable. Misread names go in `say_as` in `project.json`.
+**Reading check, required before every full build.** For an unusual name, voice the plain spelling and the suspected misreading in the same sentence: if their loudness curves match, the voice misreads it (วิชานติ slipped through because the odd transcript was blamed on the transcriber). A short last word followed by a full stop was read as an abbreviation (คน. → คอ-นอ, ฝน. → ฝอ-นอ); the user was upset and asked that it never happen again. `narrate.py` now drops the closing full stop, and `read_check.py` (run it right after `narrate.py build`) fails if such a word still has two beats: fix the wording, do not skip the check. Then transcribe the narration and compare it with the script line by line; explain or fix every added or missing syllable. `phon.py "แพะ=แพ๊ะ|แพ้,พระ"` measures whether a word sounds like the right spelling or like a feared misreading. Misread names go in `say_as` in `project.json`.

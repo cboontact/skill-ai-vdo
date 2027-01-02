@@ -75,6 +75,8 @@ The user asked for a **male** voice that speaks **correct Thai and sounds natura
 
 **Background at one steady level.** The user, 29 Dec 2026, after clip 15: "ปรับเสียงพื้นหลังให้สม่ำเสมอ ตอนนี้ เวลาไม่พูดเสียงมันดังขึ้นมา". `audio.py` used to raise the music about 11 dB in every pause; now it stays at one level and evens out loud and quiet sections. It prints `STEADY BED?`: that line must say ok (within 2 dB) before delivery. Never bring back ducking that lets the music swell between sentences. The user heard this level in the Talokan clip (16) and chose it for all later clips ("กำลังดี", 29 Dec 2026): voice about 18 dB over the music in the speech band. Keep `M*db(-8.5)` and do not ask about it again.
 
+**New sound and a new look for the day, every time** (the user, 29 Dec 2026). Before the build: write a new style in `score.py`, set `S['score']`, and make a new effects file (`fx_dawn.py` of 30 Dec is in that day's work folder, hooked into `audio.py` with one `exec` line); `python fresh_check.py` must say `SOUND NEW? ok`. Run `python phon.py "word=right|wrong"` on doubtful words. Used: `ranat` (29 Dec), `sueng` (30 Dec). Also change the presenter's clothes, the opening line, the scene changes and the camera.
+
 ## Before the user posts
 
 Say that you could not listen to it, mention TikTok's AI-generated label, and that the voices come from Microsoft through `edge-tts`, an unofficial client, if they plan commercial use.
